@@ -128,6 +128,10 @@ form > .campo + .campo { margin-top: 16px; }
 .filtros > .campo + .campo { margin-top: 0; }
 :is(input, textarea)::placeholder { color: var(--gris); opacity: 1; }
 form > fieldset + .campo { margin-top: 16px; }
+.cuenta-de { margin-top: 12px; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; font-size: 14px; line-height: 20px; } .cuenta-de:empty { display: none; }
+.alta { display: grid; grid-template-columns: 1fr 1fr; gap: 16px 32px; } .alta .boton { justify-self: start; }
+.alta .campo + .campo, .cuenta-de + .campo { margin-top: 16px; }
+[hidden] { display: none !important; }
 .pie-form { margin-top: 16px; display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 16px; }
 .filtros { display: flex; flex-wrap: wrap; align-items: end; gap: 16px 24px; }
 .filtros .campo { flex: 1 1 240px; max-width: 400px; }
@@ -254,6 +258,7 @@ tr.pulsa:focus-visible { outline-offset: -2px; }
 }
 @media (max-width: 699px) {
   :root { --margen: 16px; }
+  .alta { grid-template-columns: minmax(0, 1fr); } .alta .boton { justify-self: stretch; }
   .solo-ancho, .maqueta > span { display: none; } .maqueta > div, .maqueta label { flex: 1 1 0; } .maqueta select { width: 100%; min-width: 0; text-overflow: ellipsis; } .maqueta label { flex: 0 0 184px; } .maqueta label:has(+ [hidden]) { flex: 1; } .maqueta > div > select:not([hidden]) { flex: 1 1 0; }
   .maqueta .ver { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   .rejilla, .rejilla > div { gap: 12px; }
