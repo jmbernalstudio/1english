@@ -108,7 +108,7 @@ strong { font-weight: 700; }
 .menu-derecha { display: flex; align-items: center; gap: 32px; opacity: 0; visibility: hidden; transition: opacity .3s, visibility .3s; }
 
 /* botón del menú y contacto de dentro: solo en móvil y tableta */
-.abre-menu, .menu-contacto { display: none; }
+.abre-menu, .menu-contacto, .telon { display: none; }
 
 /* al bajar */
 .menu.bajado { background: var(--blanco); color: var(--azul); box-shadow: 0 -16px 32px 24px rgb(44 68 155 / .14); }
@@ -374,11 +374,13 @@ fieldset .tres { margin-top: 12px; }
   .menu-derecha .boton { height: 48px; padding: 0 16px; }
   .abre-menu { width: 48px; height: 48px; margin-right: -12px; display: grid; place-content: center; gap: 6px; }
   .abre-menu span { width: 24px; height: 3px; background: currentColor; transition: transform .3s var(--sale), opacity .15s; }
-  .abierto .abre-menu span:nth-child(1) { transform: translateY(9px) rotate(45deg); }
-  .abierto .abre-menu span:nth-child(2) { opacity: 0; }
-  .abierto .abre-menu span:nth-child(3) { transform: translateY(-9px) rotate(-45deg); }
-  .menu nav { position: fixed; inset: 0; z-index: -1; transform: none; height: 100dvh; padding: calc(var(--franja) + var(--menu) + 24px) var(--margen) 32px; flex-direction: column; gap: 0; overflow-y: auto; overscroll-behavior: contain; background: var(--rojo) radial-gradient(circle at 100% 100%, transparent 41vmax, var(--rojo-oscuro) 41.1vmax 71vmax, transparent 71.1vmax); color: var(--blanco); opacity: 0; visibility: hidden; transition: opacity .25s, visibility .25s; }
-  .abierto nav { opacity: 1; visibility: visible; }
+  .abierto:not(.cerrando) .abre-menu span:nth-child(1) { transform: translateY(9px) rotate(45deg); }
+  .abierto:not(.cerrando) .abre-menu span:nth-child(2) { opacity: 0; }
+  .abierto:not(.cerrando) .abre-menu span:nth-child(3) { transform: translateY(-9px) rotate(-45deg); }
+  .menu nav { position: fixed; inset: 0; z-index: -1; transform: none; height: 100dvh; padding: calc(var(--franja) + var(--menu) + 24px) var(--margen) 32px; flex-direction: column; gap: 0; overflow-y: auto; overscroll-behavior: contain; background: var(--rojo) radial-gradient(circle at 100% 100%, transparent 41vmax, var(--rojo-oscuro) 41.1vmax 71vmax, transparent 71.1vmax); color: var(--blanco); visibility: hidden; }
+  .abierto nav, .abierto .telon { visibility: visible; }
+  .telon { position: fixed; inset: 0; z-index: -2; height: 100dvh; display: block; overflow: hidden; background: var(--rojo-oscuro); visibility: hidden; }
+  .telon svg { position: absolute; left: calc(50% - 224px); top: calc(46% - 396px); width: 448px; height: 628px; overflow: visible; fill: var(--rojo); transform-origin: 224px 396px; }
   .menu nav .enlace { padding: 12px 0; font-size: 32px; line-height: 40px; font-weight: 700; letter-spacing: -.04em; }
   .menu-contacto { margin-top: auto; padding-top: 32px; display: grid; gap: 12px; }
   .menu-contacto .alumnos { min-height: 48px; justify-content: center; font-weight: 700; }

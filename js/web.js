@@ -12,22 +12,89 @@ const ancha = matchMedia('(min-width: 1200px)'); // ordenador; por debajo, table
   addEventListener('scroll', mira, { passive: true });
   mira();
 
-  // móvil y tableta: el menú a pantalla completa
+  // móvil y tableta: el menú a pantalla completa. El «1» se monta y te metes dentro; al cerrar, se desmonta
   const boton = $('.abre-menu');
+  const nav = $('nav', menu);
+  const telon = $('.telon');
+  const uno = $('svg', telon);
+  const [arco, palo, base] = $$('path', telon);
+  const enlaces = $$('.enlace', nav);
+  const pie = $('.menu-contacto', nav);
   const fondo = $$('.franja, main, .pie');
-  const abre = (si) => {
+  const PEQUE = 'scale(.3)';
+  const LLENO = () => `scale(${Math.max(innerWidth / 120, innerHeight * 1.08 / 224) * 1.15})`; // el palo tapa la pantalla
+  let pasos = [], alFinal = null;
+
+  const mueve = (el, fotogramas, duration, delay = 0, easing = 'linear') =>
+    pasos.push(el.animate(fotogramas, { duration, delay, easing, fill: 'both' }));
+  const estado = (si) => {
     menu.classList.toggle('abierto', si);
+    menu.classList.remove('cerrando');
     document.documentElement.classList.toggle('sin-scroll', si);
-    boton.setAttribute('aria-expanded', si);
-    boton.setAttribute('aria-label', si ? 'Cerrar el menú' : 'Abrir el menú');
     fondo.forEach((f) => { f.inert = si; });
   };
-  boton.addEventListener('click', () => abre(!menu.classList.contains('abierto')));
-  $$('nav a, .logo', menu).forEach((a) => a.addEventListener('click', () => abre(false)));
-  addEventListener('keydown', (e) => {
-    if (e.key === 'Escape' && menu.classList.contains('abierto')) { abre(false); boton.focus(); }
+  const limpia = () => { pasos.forEach((p) => p.cancel()); pasos = []; };
+  // termina de golpe lo que esté a medias
+  const remata = () => { const f = alFinal; alFinal = null; if (f) f(); };
+  const espera = (f) => {
+    alFinal = f;
+    Promise.all(pasos.map((p) => p.finished)).then(() => { if (alFinal === f) remata(); }, () => {});
+  };
+
+  const abre = () => {
+    remata();
+    estado(true);
+    boton.setAttribute('aria-expanded', true);
+    boton.setAttribute('aria-label', 'Cerrar el menú');
+    if (quieto) return;
+    const sale = 'cubic-bezier(.23, 1, .32, 1)';
+    mueve(telon, { opacity: [0, 1] }, 150);
+    mueve(arco, { transform: ['rotate(-180deg)', 'none'], opacity: [0, 1] }, 500, 50, sale);
+    mueve(palo, { transform: ['translateY(-300px)', 'none'] }, 400, 200, sale);
+    mueve(base, { transform: ['translateX(-300px)', 'none'] }, 400, 320, sale);
+    mueve(uno, { transform: [PEQUE, LLENO()] }, 420, 690, 'cubic-bezier(.7, 0, .6, 1)');
+    mueve(nav, { opacity: [0, 1] }, 200, 1040);
+    enlaces.forEach((e, n) => mueve(e, { transform: ['translateY(100%)', 'none'], clipPath: ['inset(0 -10% 100% 0)', 'inset(0 -10% 0% 0)'] }, 500, 1040 + n * 50, sale));
+    mueve(pie, { opacity: [0, 1] }, 300, 1300);
+    espera(limpia);
+  };
+
+  const cierra = (animado = true) => {
+    if (!menu.classList.contains('abierto') || menu.classList.contains('cerrando')) return;
+    remata();
+    boton.setAttribute('aria-expanded', false);
+    boton.setAttribute('aria-label', 'Abrir el menú');
+    if (quieto || !animado) { estado(false); return; }
+    menu.classList.add('cerrando');
+    const cae = 'cubic-bezier(.6, 0, .9, .4)';
+    mueve(nav, { opacity: [1, 0] }, 200);
+    mueve(uno, { transform: [LLENO(), PEQUE] }, 480, 120, 'cubic-bezier(.3, 0, .1, 1)');
+    mueve(base, { transform: ['none', 'translateX(300px)'] }, 300, 640, cae);
+    mueve(palo, { transform: ['none', 'translateY(420px)'] }, 320, 700, cae);
+    mueve(arco, { transform: ['none', 'rotate(180deg)'], opacity: [1, 1, 0] }, 340, 740, cae);
+    mueve(telon, { opacity: [1, 0] }, 220, 900);
+    espera(() => { estado(false); limpia(); });
+  };
+
+  boton.addEventListener('click', () => {
+    if (menu.classList.contains('abierto') && !menu.classList.contains('cerrando')) cierra();
+    else abre();
   });
-  ancha.addEventListener('change', () => abre(false));
+  // un enlace a una sección: la página se coloca por debajo y, al irse el «1», ya estás allí
+  $$('nav a, .logo', menu).forEach((a) => a.addEventListener('click', (e) => {
+    if (!menu.classList.contains('abierto')) return;
+    const destino = a.hash && $(a.hash);
+    if (destino) {
+      e.preventDefault();
+      destino.scrollIntoView({ behavior: 'instant' });
+      history.pushState(null, '', a.hash);
+    }
+    cierra(!!destino);
+  }));
+  addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && menu.classList.contains('abierto')) { cierra(); boton.focus(); }
+  });
+  ancha.addEventListener('change', () => cierra(false));
 }
 
 /* ---------- carrusel de cursos: da la vuelta sin fin ---------- */
