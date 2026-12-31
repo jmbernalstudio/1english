@@ -196,7 +196,7 @@ if (!quieto && 'IntersectionObserver' in window) {
 
 /* ---------- ondas de voz en los botones ---------- */
 if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
-  document.querySelectorAll('.boton, .flecha').forEach((b) => {
+  document.querySelectorAll('.boton').forEach((b) => {
     const ondas = document.createElement('span');
     ondas.className = 'ondas';
     ondas.setAttribute('aria-hidden', 'true');

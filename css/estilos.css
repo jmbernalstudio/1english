@@ -10,7 +10,7 @@
   /* marca */
   --rojo: #D62A4A;
   --rojo-oscuro: #BF2140;   /* el 1 de la portada y la franja */
-  --rojo-claro: #F3BDC7;    /* puntos sin llenar y ondas de «Contáctanos» en la portada */
+  --rojo-claro: #F3BDC7;    /* puntos sin llenar */
   --azul: #2C449B;
   --azul-medio: #7685BE;    /* cursos sin elegir */
   --azul-claro: #EBEEF8;    /* arcos sobre blanco */
@@ -28,7 +28,8 @@
   --sale: cubic-bezier(.23, 1, .32, 1);
   --mueve: cubic-bezier(.77, 0, .175, 1);
   --relleno: .25s ease;      /* fundido al pasar por encima */
-  --onda: .75s cubic-bezier(.33, 1, .68, 1);
+  --onda: 1.3s cubic-bezier(.33, 1, .68, 1);   /* lo que tarda cada onda */
+  --entre-ondas: .2s;
 }
 
 /* ---------- base ---------- */
@@ -61,16 +62,11 @@ strong { font-weight: 700; }
 .boton svg { flex: none; }
 
 /* ondas de voz: cinco círculos que salen del borde. Los añade js/web.js.
-   --onda-1 es el color en el que acaba el botón; --onda-2, el de las ondas intermedias. */
-.boton, .flecha { --onda-1: var(--rojo-oscuro); --onda-2: var(--rojo); position: relative; overflow: hidden; isolation: isolate; }
-.contacto { --onda-1: var(--blanco); --onda-2: var(--rojo-claro); }
-.bajado .contacto { --onda-1: var(--rojo-oscuro); --onda-2: var(--rojo); }
-.flecha { --onda-1: var(--blanco); --onda-2: var(--azul-claro); }
+   Alternan los dos rojos y acaban en el oscuro. */
+.boton { position: relative; overflow: hidden; isolation: isolate; }
 .ondas { position: absolute; inset: 0; z-index: -1; pointer-events: none; }
-.ondas i { position: absolute; left: -115%; top: 50%; width: 230%; aspect-ratio: 1; margin-top: -115%; border-radius: 50%; background: var(--onda-1); transform: scale(0); transition: transform .3s ease; }
-.ondas i:nth-child(even) { background: var(--onda-2); }
-.flecha .ondas i { left: -150%; width: 300%; margin-top: -150%; }
-.flecha:first-child .ondas i { left: auto; right: -150%; }
+.ondas i { position: absolute; left: -115%; top: 50%; width: 230%; aspect-ratio: 1; margin-top: -115%; border-radius: 50%; background: var(--rojo-oscuro); transform: scale(0); transition: transform .5s ease; }
+.ondas i:nth-child(even) { background: var(--rojo); }
 .boton-blanco { background: var(--blanco); color: var(--rojo); }
 .boton-rojo { background: var(--rojo); color: var(--blanco); }
 
@@ -254,17 +250,19 @@ fieldset .tres { margin-top: 12px; }
   /* botones llenos, blanco y rojo: el rojo oscuro del 1 de la portada */
   .boton-blanco:hover,
   .boton-rojo:hover,
-  .bajado .contacto:hover { background: var(--rojo-oscuro); color: var(--blanco); border-color: var(--rojo-oscuro); }
+  .contacto:hover { background: var(--rojo-oscuro); color: var(--blanco); border-color: var(--rojo-oscuro); }
 
-  /* botones con contorno: se llenan de blanco */
-  .contacto:hover { background: var(--blanco); color: var(--rojo); border-color: var(--blanco); }
+  /* flechas del carrusel: solo fundido */
   .flecha:hover { background: var(--blanco); color: var(--azul); }
 
   /* con ondas, el color lo ponen los círculos */
-  .con-ondas:hover .ondas i { transform: none; transition: transform var(--onda) calc(var(--orden) * .11s); }
+  .con-ondas:hover .ondas i { transform: none; transition: transform var(--onda) calc(var(--orden) * var(--entre-ondas)); }
   .boton-blanco.con-ondas:hover:not(:active) { background: var(--blanco); }
   .boton-rojo.con-ondas:hover:not(:active), .bajado .contacto.con-ondas:hover:not(:active) { background: var(--rojo); }
-  .menu:not(.bajado) .contacto.con-ondas:hover, .flecha.con-ondas:hover { background: none; }
+  .menu:not(.bajado) .contacto.con-ondas:hover:not(:active) { background: none; }
+  /* en el blanco, la primera onda va más ligera y el texto cambia a su paso: así se lee siempre */
+  .boton-blanco.con-ondas:hover { transition-delay: 0s, 0s, .14s, 0s; }
+  .boton-blanco.con-ondas:hover .ondas i:first-child { transition-duration: .8s; }
 
   /* opciones sin elegir y dudas cerradas: el mismo azul claro */
   .opcion:not(:has(:checked)):hover,
@@ -285,7 +283,7 @@ fieldset .tres { margin-top: 12px; }
 /* al pulsar: igual que al pasar por encima, también con el dedo */
 .boton-blanco:active,
 .boton-rojo:active,
-.bajado .contacto:active { background: var(--rojo-oscuro); color: var(--blanco); border-color: var(--rojo-oscuro); }
+.contacto:active { background: var(--rojo-oscuro); color: var(--blanco); border-color: var(--rojo-oscuro); }
 
 /* ---------- parada del scroll en cada sección ---------- */
 .portada, .cursos, .nivel, .cambridge, .dudas, .aula, .profes { scroll-snap-align: start; }
