@@ -140,8 +140,15 @@ tr.pulsa:focus-visible { outline-offset: -2px; }
 .partes .ancha { width: 45%; padding-inline: 24px 12px; }
 .barra { position: relative; height: 8px; background: var(--azul-claro); }
 .barra i { position: absolute; inset: 0 auto 0 0; background: var(--azul); }
-.barra.bien i { background: var(--verde); } .barra.mal i { background: var(--rojo); }
+.barra.bien i { background: var(--verde); } .barra.ojo i { background: var(--amarillo); }
 .barra::after { content: ""; position: absolute; left: 60%; top: -4px; bottom: -4px; width: 2px; background: var(--azul); box-shadow: 0 0 0 1px var(--blanco); }
+/* el color ocupa la celda entera */
+.lleno, .partes tfoot tr :is(th, td) { background: var(--f, transparent); color: var(--t, inherit); font-weight: 700; }
+.num { display: inline-flex; align-items: center; gap: 8px; } .num .ie { width: 14px; height: 14px; }
+.dice { display: none; }
+.notas .lleno { width: 16%; padding: 0 12px; border-left: 1px solid var(--linea); text-align: left; }
+.notas .lleno > div { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.notas .dice { display: inline; font-size: 14px; }
 /* las notas se escriben como en una hoja de cálculo */
 .notas thead th { height: 56px; }
 .notas .parte { border-left: 1px solid var(--linea); padding: 0; } .notas .parte > span:first-child { display: block; padding: 0 12px; }
@@ -149,11 +156,10 @@ tr.pulsa:focus-visible { outline-offset: -2px; }
 .notas .parte .par { display: flex; justify-content: space-between; padding: 0 12px; font-weight: 500; white-space: nowrap; }
 .notas tfoot .n:not(:last-child) { padding-right: 12px; } .notas .parte .par span:last-child { text-align: right; }
 .tanto { padding-right: 12px; text-align: right; color: var(--gris); font-size: 14px; white-space: nowrap; }
-.par.mal { background: var(--f); } .par.mal .tanto { color: var(--t); font-weight: 700; }
+.celda:has(.par.ojo) { background: var(--amarillo-claro); } .par.ojo .tanto { color: var(--t); font-weight: 700; }
 .notas .celda { width: 13%; padding: 0; border-left: 1px solid var(--linea); }
-.notas .celda + .n { border-left: 1px solid var(--linea); }
 .puntos { display: block; width: 100%; height: 43px; padding: 0 4px 0 12px; border: 0; background: transparent; text-align: left; }
-.par.mal .puntos { color: var(--t); font-weight: 700; }
+.par.ojo .puntos { color: var(--t); font-weight: 700; }
 .puntos:focus { outline: 2px solid var(--azul); outline-offset: -2px; background: var(--blanco); }
 /* calendario */
 .mes { table-layout: fixed; }
@@ -190,6 +196,7 @@ tr.pulsa:focus-visible { outline-offset: -2px; }
   .enlace:hover { text-decoration-thickness: 2px; }
 }
 @media (max-width: 1199px) { .c8, .c4 { grid-column: span 12; } }
+@media (min-width: 700px) and (max-width: 1199px) { .notas .dice { display: none; } .notas .lleno { width: 12%; } }
 
 /* ---------- tableta y móvil: menú abajo ---------- */
 @media (max-width: 999px) {
@@ -238,11 +245,12 @@ tr.pulsa:focus-visible { outline-offset: -2px; }
   .notas tr.actual { display: block; }
   .notas :is(td, th), .notas .celda { width: auto; height: auto; min-height: 56px; display: flex; align-items: center; justify-content: space-between; padding: 0 16px; border: 0; border-top: 1px solid var(--linea); }
   .notas tbody th { border-top: 0; }
-  .notas .celda + .n { border-left: 0; }
+  .notas .lleno { width: auto; padding: 0 16px; border-left: 0; } .notas .lleno > div { gap: 16px; }
+  .tabla.ficha td.lleno:not(:empty) { align-self: start; padding: 2px 8px; font-size: 14px; line-height: 20px; }
   .notas td::before { content: attr(data-t); }
   .notas .celda::before { content: attr(data-t) "\A" attr(data-m); white-space: pre; line-height: 20px; }
   .notas .celda { min-height: 64px; }
-  .notas .celda .par { grid-template-columns: 72px 64px; background: none; } .puntos { height: 44px; border: 1px solid var(--control); text-align: center; padding: 0; } .par.mal .puntos { background: var(--f); border-color: var(--rojo); }
+  .notas .celda:has(.par.ojo) { background: none; } .notas .celda .par { grid-template-columns: 72px 64px; } .puntos { height: 44px; border: 1px solid var(--control); text-align: center; padding: 0; } .par.ojo .puntos { background: var(--f); border-color: #B98900; }
   .notas .celda .tanto { padding: 0; font-size: 16px; }
   .pasa { display: grid; grid-template-columns: 56px 1fr 56px; align-items: center; text-align: center; margin-bottom: 12px; }
   .pasa .boton { padding: 0; }
