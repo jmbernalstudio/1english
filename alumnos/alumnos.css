@@ -175,6 +175,7 @@ tr.pulsa:focus-visible { outline-offset: -2px; }
 .grupos li { display: grid; }
 .grupo { padding: 16px 20px; display: grid; grid-template-columns: 1fr auto; align-content: start; gap: 4px 16px; border: 1px solid var(--linea); background: var(--blanco); transition: background-color var(--relleno), border-color var(--relleno); }
 .grupo .nombre { font-size: 24px; line-height: 32px; font-weight: 700; letter-spacing: -.02em; }
+.grupo .nombre .gris { margin-left: 12px; font-size: 16px; font-weight: 700; letter-spacing: 0; }
 .grupo .cuando { color: var(--gris); grid-column: 1 / -1; }
 .grupo .marcas { grid-column: 1 / -1; margin-top: 4px; } .grupo .marcas:empty { display: none; }
 .grupo > svg { grid-area: 1 / 2; align-self: center; }
