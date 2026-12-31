@@ -184,6 +184,8 @@ tr.pulsa:focus-visible { outline-offset: -2px; }
 .pestana { min-height: 48px; padding: 0 20px; color: var(--gris); font-weight: 700; text-align: center; border-bottom: 3px solid transparent; margin-bottom: -1px; }
 .pestana[aria-pressed="true"] { color: var(--azul); border-color: var(--azul); }
 .tarjeta > header > .flecha { padding: 0; width: var(--alto); } .boton.borde[disabled] { opacity: .5; background: var(--blanco); }
+.cambio:not([hidden]) { display: block; color: var(--amarillo-texto); font-size: 14px; line-height: 16px; font-weight: 500; }
+#envio .boton { flex: none; margin: 0; } #envio > .marcas:last-child { flex-wrap: nowrap; }
 /* calendario */
 .mes { table-layout: fixed; }
 .mes :is(th, td):is(:first-child, :last-child, *) { height: 48px; padding: 0; text-align: center; border: 1px solid var(--linea); }
@@ -257,6 +259,7 @@ tr.pulsa:focus-visible { outline-offset: -2px; }
   .mandos .opcion, .llena .opcion, .filtros .opcion { flex: 1; }
   .filtros .seg { width: 100%; } .filtros .opcion { padding: 0 4px; } .filtros .campo { max-width: none; flex-basis: 100%; }
   .seg.apilada { display: grid; } .seg.apilada .opcion { margin: -1px 0 0; }
+  #envio > .marcas:last-child { width: 100%; } #envio .marcas .boton { width: auto; flex: 1; }
   .grupos { grid-template-columns: 1fr; gap: 12px; } .grupo { padding: 14px 16px; } .tramos + .tramos { margin-top: 24px; }
   .pestana { flex: 1; padding: 0 4px; }
   .mes.listas td, .listas button { height: 56px; } .mes.listas td { padding: 6px 0; text-align: center; }
@@ -266,7 +269,7 @@ tr.pulsa:focus-visible { outline-offset: -2px; }
   .datos dd:not(.pie) { margin: 0; }
   .tarjeta > header, .lista > li, .barra-fin { padding-inline: 16px; } .cuerpo { padding: 12px 16px 16px; }
   :is(th, td):first-child { padding-left: 16px; } :is(th, td):last-child { padding-right: 16px; }
-  .barra-fin { display: grid; } .barra-fin .boton { width: 100%; }
+  .barra-fin { display: grid; grid-template-columns: minmax(0, 1fr); } .barra-fin .boton { width: 100%; }
   .prieta .opcion { min-width: 0; padding: 0 10px; } .prieta .opcion .ie { display: none; }
   .prieta > li { align-items: start; } .prieta > li > div:first-child { align-self: center; }
   .alerta { flex-wrap: wrap; padding: 12px 16px; } .alerta p { flex: 1 1 200px; } .alerta .boton { width: 100%; }
