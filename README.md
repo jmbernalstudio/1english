@@ -26,7 +26,7 @@ y entra en http://localhost:8000.
 
 ## Antes de publicarla
 
-- [ ] Versión de móvil. Ahora el móvil enseña la de ordenador reducida.
+- [x] Versión de móvil y tableta (por debajo de 1200 px).
 - [ ] Fotos reales: las de `img/*.webp` son de muestra.
 - [ ] Datos entre corchetes: precio, horarios, alumnos por clase, empezar a mitad de curso, textos de Theo y Chris.
 - [ ] Confirmar el 92 % de aprobados, con el curso y los presentados.

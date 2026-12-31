@@ -3,6 +3,7 @@
 const quieto = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const $ = (s, en = document) => en.querySelector(s);
 const $$ = (s, en = document) => [...en.querySelectorAll(s)];
+const ancha = matchMedia('(min-width: 1200px)'); // ordenador; por debajo, tableta y móvil
 
 /* ---------- menú: blanco al bajar ---------- */
 {
@@ -10,6 +11,23 @@ const $$ = (s, en = document) => [...en.querySelectorAll(s)];
   const mira = () => menu.classList.toggle('bajado', scrollY > 40);
   addEventListener('scroll', mira, { passive: true });
   mira();
+
+  // móvil y tableta: el menú a pantalla completa
+  const boton = $('.abre-menu');
+  const fondo = $$('.franja, main, .pie');
+  const abre = (si) => {
+    menu.classList.toggle('abierto', si);
+    document.documentElement.classList.toggle('sin-scroll', si);
+    boton.setAttribute('aria-expanded', si);
+    boton.setAttribute('aria-label', si ? 'Cerrar el menú' : 'Abrir el menú');
+    fondo.forEach((f) => { f.inert = si; });
+  };
+  boton.addEventListener('click', () => abre(!menu.classList.contains('abierto')));
+  $$('nav a, .logo', menu).forEach((a) => a.addEventListener('click', () => abre(false)));
+  addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && menu.classList.contains('abierto')) { abre(false); boton.focus(); }
+  });
+  ancha.addEventListener('change', () => abre(false));
 }
 
 /* ---------- carrusel de cursos: da la vuelta sin fin ---------- */
@@ -67,7 +85,7 @@ const $$ = (s, en = document) => [...en.querySelectorAll(s)];
     if (!mueve) return; // un clic sin arrastrar no hace nada
     suelta();
     const rapido = Math.abs(dx) / Math.max(1, Date.now() - t) > 0.4 && Math.abs(dx) > 24;
-    if (Math.abs(dx) > 120 || rapido) ir(i - Math.sign(dx));
+    if (Math.abs(dx) > Math.min(120, innerWidth * 0.2) || rapido) ir(i - Math.sign(dx));
   });
   addEventListener('pointercancel', () => { toque = null; suelta(); });
 
@@ -158,10 +176,14 @@ const $$ = (s, en = document) => [...en.querySelectorAll(s)];
   pinta();
 }
 
-/* ---------- dudas: una abierta cada vez ---------- */
+/* ---------- dudas: en ordenador, una abierta cada vez; en móvil y tableta se abren y cierran por separado ---------- */
 {
   const dudas = $$('button.duda');
-  dudas.forEach((d) => d.addEventListener('click', () => dudas.forEach((x) => x.setAttribute('aria-expanded', x === d))));
+  const abierta = (d) => d.getAttribute('aria-expanded') === 'true';
+  dudas.forEach((d) => d.addEventListener('click', () => {
+    if (ancha.matches) dudas.forEach((x) => x.setAttribute('aria-expanded', x === d));
+    else d.setAttribute('aria-expanded', !abierta(d));
+  }));
 }
 
 /* ---------- 92 %: cien puntos que se llenan a la vez que el número ---------- */
@@ -177,19 +199,24 @@ const $$ = (s, en = document) => [...en.querySelectorAll(s)];
 /* ---------- movimiento al llegar a cada sección ---------- */
 if (!quieto && 'IntersectionObserver' in window) {
   // una sola vez
-  const vista = new IntersectionObserver((l) => l.forEach((e) => {
-    if (e.isIntersecting) { e.target.classList.add('visto'); vista.unobserve(e.target); }
-  }), { threshold: 0.35 });
-  $$('main > section:not(.portada)').forEach((s) => { s.classList.add('espera'); vista.observe(s); });
+  const alVer = (elementos, margen) => {
+    const vista = new IntersectionObserver((l) => l.forEach((e) => {
+      if (e.isIntersecting) { e.target.classList.add('visto'); vista.unobserve(e.target); }
+    }), { rootMargin: `0px 0px -${margen}% 0px` });
+    elementos.forEach((s) => { s.classList.add('espera'); vista.observe(s); });
+  };
+  alVer($$('main > section:not(.portada)'), 35);
+  alVer($$('.camino'), 8);
 
   // el 92 % se repite al volver
   const a = $('.aprobados');
+  const parte = ancha.matches ? 0.6 : 0.3;
   a.classList.add('a-cero');
   new IntersectionObserver((l) => {
     const e = l.at(-1);
-    if (e.intersectionRatio >= 0.6) a.classList.add('cuenta');
+    if (e.intersectionRatio >= parte) a.classList.add('cuenta');
     else if (!e.isIntersecting) a.classList.remove('cuenta');
-  }, { threshold: [0, 0.6] }).observe(a);
+  }, { threshold: [0, parte] }).observe(a);
 }
 
 /* ---------- ondas de voz en los botones ---------- */
@@ -214,4 +241,59 @@ if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
     b.append(ondas);
     b.classList.add('con-ondas');
   });
+}
+
+/* ---------- icono de la pestaña: el «1» se monta y se desmonta, en rojo y en azul ----------
+   Los navegadores no reproducen un GIF aquí, así que se dibuja cada paso y se cambia el icono.
+   Safari suele dejar fijo el de siempre. Con la pestaña de fondo, para y vuelve al fijo. */
+if (!quieto) {
+  const icono = $('#icono');
+  const fijo = icono.href;
+  const lienzo = document.createElement('canvas');
+  lienzo.width = lienzo.height = 32;
+  const c = lienzo.getContext('2d');
+  const COLORES = ['#D62A4A', '#2C449B'];
+  const VUELTA = 4000;
+  const frena = (x) => 1 - (1 - x) ** 3;
+  const entre = (t, a, b) => Math.min(1, Math.max(0, (t - a) / (b - a)));
+
+  const dibuja = (t, color) => {
+    const entra = (a, b) => 1 - frena(entre(t, a, b));
+    const sale = (a, b) => entre(t, a, b) ** 3;
+    c.setTransform(1, 0, 0, 1, 0, 0);
+    c.fillStyle = color;
+    c.fillRect(0, 0, 32, 32);
+    c.fillStyle = '#FFFFFF';
+    // arco: gira
+    c.save();
+    c.translate(9, 6 - 8 * entra(0, 600) - 8 * sale(3300, 3700));
+    c.rotate(-Math.PI * entra(0, 600) + Math.PI * sale(3300, 3700));
+    c.beginPath();
+    c.arc(0, 0, 9, 0, Math.PI / 2);
+    c.arc(0, 0, 5, Math.PI / 2, 0, true);
+    c.fill();
+    c.restore();
+    // palo: cae
+    c.fillRect(14, 15 - 24 * entra(250, 750) + 24 * sale(3400, 3800), 4, 7);
+    // base: cruza de izquierda a derecha
+    c.fillRect(9 - 24 * entra(500, 1000) + 24 * sale(3500, 3900), 22, 14, 4);
+    icono.href = lienzo.toDataURL();
+  };
+
+  let inicio = 0, reloj = 0;
+  const paso = () => {
+    const t = performance.now() - inicio;
+    const en = t % VUELTA;
+    dibuja(en, COLORES[Math.floor(t / VUELTA) % 2]);
+    // montado no hace falta redibujar: espera hasta que toque salir
+    reloj = setTimeout(paso, en > 1050 && en < 3250 ? 3300 - en : 80);
+  };
+  const cambia = () => {
+    clearTimeout(reloj);
+    if (document.hidden) { icono.href = fijo; return; }
+    inicio = performance.now() - 1100; // empieza ya montado
+    paso();
+  };
+  document.addEventListener('visibilitychange', cambia);
+  addEventListener('load', cambia);
 }
