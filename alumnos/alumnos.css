@@ -37,6 +37,7 @@ aside :focus-visible, .entrada .rojo :focus-visible { outline-color: var(--blanc
 
 /* ---------- franja de la maqueta ---------- */
 .maqueta { height: 48px; padding: 0 var(--margen); display: flex; align-items: center; justify-content: space-between; gap: 16px; background: var(--azul-claro); border-bottom: 1px solid var(--linea); font-size: 14px; line-height: 20px; }
+.maqueta > div { display: flex; gap: 8px; min-width: 0; }
 .maqueta label { display: flex; align-items: center; gap: 12px; white-space: nowrap; }
 .maqueta select { height: 36px; padding: 0 8px; border: 1px solid var(--control); background: var(--blanco); font-size: 16px; font-weight: 700; }
 
@@ -220,7 +221,7 @@ tr.pulsa:focus-visible { outline-offset: -2px; }
 .entrada form .boton { width: 100%; margin: 16px 0 12px; }
 .entrada .pruebas { margin-top: 40px; padding-top: 24px; border-top: 1px solid var(--linea); }
 .entrada .pruebas .opciones { margin-top: 12px; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-.entrada .opcion + .opcion { margin: 0; } .entrada .pruebas .opcion:last-child { grid-column: 1 / -1; }
+.entrada .opcion + .opcion { margin: 0; } .entrada .pruebas .opcion:first-child { grid-column: 1 / -1; }
 
 @media (hover: hover) and (pointer: fine) {
   .boton:not(.borde, [disabled]):hover { background: #22357C; border-color: #22357C; }
@@ -253,7 +254,8 @@ tr.pulsa:focus-visible { outline-offset: -2px; }
 }
 @media (max-width: 699px) {
   :root { --margen: 16px; }
-  .solo-ancho { display: none; }
+  .solo-ancho, .maqueta > span { display: none; } .maqueta > div, .maqueta label { flex: 1 1 0; } .maqueta select { width: 100%; min-width: 0; text-overflow: ellipsis; } .maqueta label { flex: 0 0 184px; } .maqueta label:has(+ [hidden]) { flex: 1; } .maqueta > div > select:not([hidden]) { flex: 1 1 0; }
+  .maqueta .ver { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   .rejilla, .rejilla > div { gap: 12px; }
   .mandos .elige { width: 100%; }
   .mandos, .mandos .seg, .seg.llena, .pie-form > fieldset, .pie-form > .boton, .mandos > .boton, .filtros > * { width: 100%; }

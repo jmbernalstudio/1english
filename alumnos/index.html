@@ -10,24 +10,25 @@
   <link rel="icon" type="image/png" href="../img/favicon-32.png?v=7" sizes="32x32">
   <link rel="apple-touch-icon" href="../img/apple-touch-icon.png?v=7">
   <link rel="preload" href="../fonts/plus-jakarta-sans-700.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="alumnos.css?v=badfbc4d">
+  <link rel="stylesheet" href="alumnos.css?v=2d765439">
 </head>
 <body>
   <div class="maqueta" role="region" aria-label="Maqueta">
     <span>Maqueta<span class="solo-ancho"> con datos inventados</span></span>
-    <label><span class="ver">Ver como</span>
-      <select id="papel">
-        <option value="">Entrada</option>
-        <option value="familia">Familia</option>
-        <option value="alumna">Alumna mayor</option>
-        <option value="profe">Chris, profesor</option>
-        <option value="theo">Theo, profesor</option>
-        <option value="admin">Secretaría</option>
-      </select>
-    </label>
+    <div>
+      <label><span class="ver">Ver como</span>
+        <select id="papel">
+          <option value="">Entrada</option>
+          <option value="familia">Familia o alumno</option>
+          <option value="profe">Profesor</option>
+          <option value="admin">Secretaría</option>
+        </select>
+      </label>
+      <select id="persona" aria-label="Persona de ejemplo" hidden></select>
+    </div>
   </div>
   <div id="app"></div>
   <p class="aviso-flotante" id="dicho" role="status"></p>
-  <script src="alumnos.js?v=47cb4c47"></script>
+  <script src="alumnos.js?v=de55d554"></script>
 </body>
 </html>

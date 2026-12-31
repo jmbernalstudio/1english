@@ -27,7 +27,7 @@ const inicial = () => {
   const a = {};
   const mete = (grupo, l) => l.forEach(([nombre, notas]) => {
     const id = nombre.toLowerCase().replace(/[^a-z]/g, '');
-    a[id] = { id, nombre, grupo, correo: `familia.${id}@ejemplo.es`, notas: { 1: notas || [], 2: [] }, faltas: [], comentario: null };
+    a[id] = { id, nombre, grupo, correo: `familia.${id}@ejemplo.es`, notas: { 1: notas || [], 2: [] }, faltas: [], comentario: null, titular: 'familia' };
   });
   mete('J6A', [['Lucía Romero', [27, 64, 11, 15, 16]], ['Pablo Vega', [30, 75, 15, 17, 14]], ['Inés Soto', [22, 58, 13, 12, 11]], ['Mateo Gil', [18, 49, 10, 13, 15]], ['Carla Ríos', [33, 81, 17, 18, 18]], ['Álvaro Peña', [25, 60, 14, 11, 13]], ['Nerea Cano', [29, 70, 16, 16, 17]], ['Diego Lara', [21, 55, 9, 14, 12]]]);
   mete('J5B', [['Daniel Rubio', [26, 66, 14, 15, 16]], ['Sara Campos', [31, 72, 16, 17, 15]], ['Iván Prieto', [19, 51, null, 12, 13]], ['Laura Moya', [24, 63, null, 14, null]], ['Adrián Sanz', []], ['Celia Bravo', []]]);
@@ -51,6 +51,7 @@ const inicial = () => {
   id('Hugo').comentario = { texto: 'Ya se sabe los colores y los números, y es el primero en salir a cantar. Está muy contento en clase.', quien: 'Chris', cuando: '15 de diciembre' };
   id('Marta').comentario = { texto: 'Muy buen nivel. De aquí a junio toca practicar exámenes con tiempo, sobre todo el Writing.', quien: 'Theo', cuando: '17 de diciembre' };
   id('Lucía').faltas = [{ iso: '2026-12-14', dia: 'Lunes 14 de diciembre', tipo: 'Falta avisada' }];
+  id('Marta').titular = 'alumno'; id('Marta').correo = 'marta.reyes@ejemplo.es';
   id('Marta').faltas = [{ iso: '2026-12-01', dia: 'Martes 1 de diciembre', tipo: 'Llegó tarde' }];
   Object.values(a).filter((x) => !x.comentario).forEach((x, i) => {
     if (i % 6) return;
@@ -60,7 +61,7 @@ const inicial = () => {
   // lo que ya se ha enviado a las familias: una copia, aparte del borrador del profesor
   Object.values(a).forEach((x) => { x.enviada = x.notas[1].length && x.grupo !== 'J5B' && x.grupo !== 'A4' ? [...x.notas[1]] : []; });
   return {
-    papel: '', vista: '', hijo: id('Lucía').id, tri: 1, grupo: 'J6A', fila: 0, buscar: '', ficha: '',
+    papel: '', vista: '', cuenta: 'ana', hijo: id('Lucía').id, tri: 1, grupo: 'J6A', fila: 0, buscar: '', ficha: '',
     alumnos: a,
     lista: {}, hechas: { 'J5B|2027-01-11': false }, avisadas: {},
     peticiones: [{ n: 1, alumno: id('Inés').id, tipo: 'comentario', texto: 'Le cuesta mucho el Listening. ¿Qué puede hacer en casa?', estado: 'abierta' }, { n: 2, alumno: Object.values(a).find((x) => x.grupo === 'A5A').id, tipo: 'tutoria', texto: 'Queremos saber cómo va para el examen de junio.', estado: 'abierta' }],
@@ -69,7 +70,7 @@ const inicial = () => {
 };
 const CITAS = ['Martes 19, a las 16:00', 'Jueves 21, a las 16:00', 'Jueves 21, a las 20:00'];
 
-const LLAVE = '1english-maqueta-7';
+const LLAVE = '1english-maqueta-9';
 let S = inicial();
 try { const g = JSON.parse(sessionStorage.getItem(LLAVE)); if (g) { S = g; Object.keys(GRUPOS).forEach((k) => delete GRUPOS[k]); Object.assign(GRUPOS, S.grupos); } } catch { /* sin memoria del navegador también funciona */ }
 const guarda = () => { try { sessionStorage.setItem(LLAVE, JSON.stringify({ ...S, grupos: GRUPOS })); } catch { /* nada */ } };
@@ -106,12 +107,16 @@ const E = {
 };
 const chev = (d) => `<svg aria-hidden="true" width="18" height="18" viewBox="0 0 18 18"><path d="${d < 0 ? 'M13 2.060L6.060 9L13 15.940' : 'M5 2.060L11.940 9L5 15.940'}" fill="none" stroke="currentColor" stroke-width="2"/></svg>`;
 
+// Tres perfiles: familia o alumno, profesor y secretaría.
+// Familia y alumno son el mismo: una cuenta con uno o varios alumnos dentro. Si es mayor de edad, la cuenta es la suya
+const CUENTAS = { ana: { nombre: 'Ana Romero', alumnos: ['lucaromero', 'hugoromero'] }, marta: { nombre: 'Marta Reyes', alumnos: ['martareyes'] } };
+const suya = (x) => x.titular === 'alumno';
+const contacto = (x) => (suya(x) ? x.nombre : `la familia de ${nombreCorto(x)}`);
 // Theo y Chris tienen el mismo perfil: cada uno ve solo sus grupos, pasa lista, pone notas y contesta.
 // Secretaría lleva alumnos, grupos y avisos; las notas y las faltas solo las consulta, y ve lo ya enviado a las familias
 const DEPROFE = [['grupos', 'Grupos', 'grupos'], ['mensajes', 'Mensajes', 'habla']];
 const MENU = {
-  familia: { nombre: 'Ana Romero', que: 'Familia', v: [['inicio', 'Inicio', 'casa'], ['notas', 'Notas', 'notas'], ['horario', 'Horario', 'dias'], ['hablar', 'Mensajes', 'habla']] },
-  alumna: { nombre: 'Marta Reyes', que: 'Alumna', v: [['inicio', 'Inicio', 'casa'], ['notas', 'Notas', 'notas'], ['horario', 'Horario', 'dias'], ['hablar', 'Mensajes', 'habla']] },
+  get familia() { const c = CUENTAS[S.cuenta]; return { nombre: c.nombre, que: c.alumnos.length > 1 ? c.alumnos.map((q) => nombreCorto(S.alumnos[q])).join(' y ') : S.alumnos[S.hijo].grupo, v: [['inicio', 'Inicio', 'casa'], ['notas', 'Notas', 'notas'], ['horario', 'Horario', 'dias'], ['hablar', 'Mensajes', 'habla']] }; },
   profe: { nombre: 'Chris', que: 'Profesor', v: DEPROFE },
   theo: { nombre: 'Theo', que: 'Profesor', v: DEPROFE },
   admin: { nombre: 'Secretaría', que: 'Administración', v: [['grupos', 'Grupos', 'grupos'], ['alumnos', 'Alumnos', 'gente'], ['avisos', 'Avisos', 'avisa']] },
@@ -146,8 +151,8 @@ const celdaTotal = (x) => { const [tipo, t] = total(x); return `<td class="n lle
 const nFaltas = (x) => (x.faltas.length ? marca(x.faltas.length, x.faltas.some((f) => f.tipo === 'Falta') ? 'mal' : 'ojo') : '0');
 const tipoFalta = (t) => (t === 'Falta' ? marca('Sin avisar', 'mal') : t === 'Llegó tarde' ? marca('Tarde', 'ojo', E.reloj) : marca('Avisada', 'ojo'));
 const vacio = (t) => `<p class="cuerpo gris">${t}</p>`;
-const quien = () => S.alumnos[S.papel === 'alumna' ? 'martareyes' : S.hijo];
-const hijos = () => (S.papel === 'familia' ? seg('Elige un hijo', Object.values(S.alumnos).filter((x) => ['lucaromero', 'hugoromero'].includes(x.id)).map((x) => op(`hijo:${x.id}`, nombreCorto(x), x.id === S.hijo)), 'llena') : '');
+const quien = () => S.alumnos[S.hijo];
+const hijos = () => { const l = CUENTAS[S.cuenta].alumnos.map((q) => S.alumnos[q]).filter(Boolean); return l.length > 1 ? seg('Elige alumno', l.map((x) => op(`hijo:${x.id}`, nombreCorto(x), x.id === S.hijo)), 'llena') : ''; };
 const comentario = (x) => tarjeta('Comentario', x.comentario ? `<p class="cuerpo">${esc(x.comentario.texto)}</p>` : vacio('Todavía no hay ninguno.'), x.comentario ? `<span>${esc(x.comentario.quien)}, ${x.comentario.cuando}</span>` : '');
 const partes = (n) => `<table class="partes"><thead><tr><th>Parte</th><th class="n">Puntos</th><th class="ancha"><span class="oculto">Gráfico</span></th><th class="n">Nota</th></tr></thead><tbody>${PARTES.map(([p, max], i) => {
   const v = pct(n[i], i);
@@ -155,26 +160,26 @@ const partes = (n) => `<table class="partes"><thead><tr><th>Parte</th><th class=
 }).join('')}</tbody><tfoot><tr class="${aprueba(media(n))}"><th scope="row">Total</th><td class="n">${media(n) < APRUEBA ? 'Suspenso' : 'Aprobado'}</td><td class="ancha"></td><td class="n"><div><span class="num">${E[aprueba(media(n))]}${media(n)} %</span></div></td></tr></tfoot></table>`;
 const faltasDe = (x) => tarjeta('Faltas y retrasos', x.faltas.length ? `<ul class="lista">${x.faltas.map((f) => `<li><span>${f.dia}</span>${tipoFalta(f.tipo)}</li>`).join('')}</ul>` : `<p class="cuerpo">${marca('Ninguna este curso', 'bien')}</p>`);
 const clases = (x) => {
-  const g = GRUPOS[x.grupo], yo = S.papel === 'alumna', av = S.avisadas[x.id] || [];
+  const g = GRUPOS[x.grupo], av = S.avisadas[x.id] || [];
   return `<ul class="lista">${g.prox.map((d) => {
     const si = av.includes(d);
-    return `<li><div><strong>${d}</strong>${si ? `<p>${marca(`Avisado, ${yo ? 'no vas' : 'no va'}`, 'ojo')}</p>` : `<p class="gris">${g.hora} a ${g.fin}</p>`}</div>${btn(`noVa:${d}`, si ? (yo ? 'Sí que voy' : 'Sí que va') : yo ? 'No puedo ir' : 'No puede ir', 'boton borde')}</li>`;
+    return `<li><div><strong>${d}</strong>${si ? `<p>${marca('Falta avisada', 'ojo')}</p>` : `<p class="gris">${g.hora} a ${g.fin}</p>`}</div>${btn(`noVa:${d}`, si ? 'Quitar aviso' : 'Avisar falta', 'boton borde')}</li>`;
   }).join('')}</ul>`;
 };
 const hayNotas = (x) => completa(x.enviada); // la familia solo ve lo enviado
 
-/* ---------- familia y alumna mayor ---------- */
+/* ---------- familia o alumno ---------- */
 const V = {};
 V.inicio = () => {
-  const x = quien(), g = GRUPOS[x.grupo], yo = S.papel === 'alumna', n = x.enviada, k3 = sinNotas(x.grupo), hay = hayNotas(x);
+  const x = quien(), g = GRUPOS[x.grupo], n = x.enviada, k3 = sinNotas(x.grupo), hay = hayNotas(x);
   const avisos = S.avisos.filter((v) => v.para === 'Todos' || v.para === x.grupo);
   const hoy = hecha(x.grupo, AHORA) && x.faltas.some((f) => f.iso === AHORA) && estado(x, AHORA);
   const cita = S.peticiones.find((p) => p.alumno === x.id && p.cita);
-  return cab(yo ? x.nombre : nombreCorto(x), `${HOY}`, hijos())
-    + (hoy && hoy !== 'esta' && !yo && !(hoy === 'falta' && avisoHoy(x)) ? `<div class="alerta ${hoy === 'falta' ? 'mal' : 'ojo'}">${hoy === 'falta' ? E.ojo : E.reloj}<p><strong>${nombreCorto(x)} ${hoy === 'falta' ? 'no ha venido hoy a clase' : 'ha llegado tarde hoy a clase'}.</strong> Si pasa algo, escríbenos.</p>${btn('ir:hablar', 'Escribir', 'boton borde')}</div>` : '')
+  return cab(x.nombre, `${HOY}`, hijos())
+    + (hoy && hoy !== 'esta' && !suya(x) && !(hoy === 'falta' && avisoHoy(x)) ? `<div class="alerta ${hoy === 'falta' ? 'mal' : 'ojo'}">${hoy === 'falta' ? E.ojo : E.reloj}<p><strong>${nombreCorto(x)} ${hoy === 'falta' ? 'no ha venido hoy a clase' : 'ha llegado tarde hoy a clase'}.</strong> Si pasa algo, escríbenos.</p>${btn('ir:hablar', 'Escribir', 'boton borde')}</div>` : '')
     + (cita ? `<div class="alerta info">${E.dia}<p><strong>Tutoría con ${g.profe}:</strong> ${cita.cita}</p></div>` : '')
     + datos([
-      ['Próxima clase', g.hoy ? `Hoy, ${g.hora}` : `${g.prox[0]}, ${g.hora}`, ...(avisoProx(x) ? [`Avisado, ${yo ? 'no vas' : 'no va'}`, 'ojo'] : [`Hasta las ${g.fin}, con ${g.profe}`, g.hoy ? 'info' : '', E.reloj])],
+      ['Próxima clase', g.hoy ? `Hoy, ${g.hora}` : `${g.prox[0]}, ${g.hora}`, ...(avisoProx(x) ? ['Falta avisada', 'ojo'] : [`Hasta las ${g.fin}, con ${g.profe}`, g.hoy ? 'info' : '', E.reloj])],
       ['Primer trimestre', k3 ? 'Sin notas' : hay ? `${media(n)} %` : 'Por salir', k3 ? 'Los pequeños no tienen' : hay ? (media(n) >= APRUEBA ? 'Aprobado' : `Suspenso, se aprueba con ${APRUEBA}`) : 'Te avisaremos', hay ? aprueba(media(n)) : k3 ? '' : 'ojo', hay || k3 ? undefined : E.reloj],
       ['Faltas y retrasos', x.faltas.length, !x.faltas.length ? 'Ninguna este curso' : x.faltas.some((f) => f.tipo === 'Falta') ? 'Alguna sin avisar' : 'Este curso', !x.faltas.length ? 'bien' : x.faltas.some((f) => f.tipo === 'Falta') ? 'mal' : 'ojo'],
       ['Grupo', x.grupo, k3 ? 'Libro en marzo' : g.tramo === 'Para examen' ? `${g.nivel}, examen oficial en junio` : g.nivel ? `Nivel ${g.nivel}` : '', '', E.dia],
@@ -216,10 +221,10 @@ V.horario = () => {
     </div><div class="c4">${tarjeta('Próximas clases', clases(x))}${faltasDe(x)}</div></div>`;
 };
 V.hablar = () => {
-  const x = quien(), yo = S.papel === 'alumna', g = GRUPOS[x.grupo];
+  const x = quien(), g = GRUPOS[x.grupo];
   const mias = S.peticiones.filter((p) => p.alumno === x.id).slice().reverse();
-  return cab('Mensajes', yo ? `Para ${g.profe}` : `Sobre ${nombreCorto(x)}, para ${g.profe}`, hijos()) + `<div class="rejilla"><div class="c8">
-    ${tarjeta('Nuevo mensaje', `<form class="cuerpo" data-envia="pide"><label class="campo">Tu pregunta<textarea name="texto" placeholder="${yo ? '¿Cómo puedo mejorar el Writing?' : '¿Cómo podemos ayudarle en casa?'}" required></textarea></label>
+  return cab('Mensajes', `${x.nombre}. Le llega a ${g.profe}`, hijos()) + `<div class="rejilla"><div class="c8">
+    ${tarjeta('Nuevo mensaje', `<form class="cuerpo" data-envia="pide"><label class="campo">Tu pregunta<textarea name="texto" placeholder="¿Qué se puede reforzar en casa?" required></textarea></label>
       <div class="pie-form"><fieldset><legend>Prefiero la respuesta</legend>${seg('Prefiero la respuesta', [op('tipo:comentario', 'Por escrito', (S.tipo || 'comentario') === 'comentario'), op('tipo:tutoria', 'En una tutoría', S.tipo === 'tutoria')], 'llena')}</fieldset><button class="boton">Enviar</button></div></form>`)}
     </div><div class="c4">${tarjeta('Enviados', mias.length ? `<ul class="lista">${mias.map((p) => `<li><div><p>${esc(p.texto)}</p>${p.resp ? `<p class="resp"><strong>${esc(p.de)}:</strong> ${esc(p.resp)}</p>` : ''}<p>${p.cita ? marca(p.cita, 'bien', E.dia) : p.resp ? marca('Contestado', 'bien') : marca(p.tipo === 'tutoria' ? 'Falta poner el día' : 'Sin contestar', 'ojo', E.reloj)}</p></div>${p.estado === 'abierta' ? btn(`quita:${p.n}`, 'Cancelar', 'enlace') : ''}</li>`).join('')}</ul>` : vacio('Lo que preguntes se queda aquí, con la respuesta.'))}</div></div>`;
 };
@@ -306,7 +311,7 @@ V.grupo = () => {
 };
 V.lista = () => {
   const iso = S.dia, l = delGrupo(S.grupo), c = (e) => l.filter((x) => estado(x, iso) === e).length;
-  const no = l.filter((x) => estado(x, iso) === 'falta' && !avisado(x, iso)).length;
+  const no = l.filter((x) => estado(x, iso) === 'falta' && !avisado(x, iso) && !suya(x)).length;
   return vuelve('grupo') + cab(enTexto(iso), `Lista de ${S.grupo}, de ${GRUPOS[S.grupo].hora} a ${GRUPOS[S.grupo].fin}`) + tarjeta(`${l.length} alumnos`, `<ul class="lista prieta">${l.map((x) => `<li><div><strong>${esc(x.nombre)}</strong>${avisado(x, iso) ? `<p>${marca('Ha avisado', 'ojo')}</p>` : ''}</div>${seg(esc(x.nombre), [['esta', 'Está', 'bien', E.bien], ['tarde', 'Tarde', 'ojo', E.reloj], ['falta', 'Falta', 'mal', E.mal]].map(([k, t, tipo, i]) => op(`marca:${x.id}:${k}`, i + t, estado(x, iso) === k, tipo)))}</li>`).join('')}</ul>
   <div class="barra-fin"><p>${iso !== AHORA ? '' : no ? `Avisaremos a ${no === 1 ? 'una familia' : `${no} familias`}.` : 'No hay que avisar a nadie.'}</p>${btn('guardaLista', 'Guardar la lista')}</div>`, `<div class="marcas">${marca(`<span class="oculto">Están</span>${c('esta')}`, 'bien')}${marca(`<span class="oculto">Tarde</span>${c('tarde')}`, 'ojo', E.reloj)}${marca(`<span class="oculto">Faltan</span>${c('falta')}`, 'mal')}</div>`);
 };
@@ -314,15 +319,15 @@ V.ficha = () => {
   const x = S.alumnos[S.ficha], n = admin() ? x.enviada : x.notas[1], g = GRUPOS[x.grupo];
   return vuelve(S.vuelta || 'grupo') + cab(esc(x.nombre), `${x.grupo}, con ${g.profe}. ${g.dias}, de ${g.hora} a ${g.fin}`) + `<div class="rejilla"><div class="c8">
     ${tarjeta('Primer trimestre', completa(n) ? partes(n) : vacio(sinNotas(x.grupo) ? 'Los pequeños no tienen notas.' : admin() ? 'El profesor todavía no las ha enviado.' : 'Todavía no están completas.'), admin() || sinNotas(x.grupo) ? '' : btn(`verGrupo:${x.grupo}:notas`, 'Cambiar notas', 'enlace'))}
-    ${admin() ? comentario(x) : tarjeta('Comentario para la familia', `<form class="cuerpo" data-envia="comenta:${x.id}"><label class="campo"><span class="oculto">Comentario</span><textarea name="texto" required>${x.comentario ? esc(x.comentario.texto) : ''}</textarea></label><div class="pie-form"><button class="boton">Enviar a la familia</button></div></form>`, x.comentario ? `<span>${esc(x.comentario.quien)}, ${x.comentario.cuando}</span>` : '')}
-    </div><div class="c4">${admin() ? tarjeta('Datos', `<form class="cuerpo" data-envia="datos:${x.id}"><label class="campo">Nombre y apellido<input name="nombre" value="${esc(x.nombre)}" required autocomplete="off"></label><label class="campo">Correo de la familia<input name="correo" type="email" value="${esc(x.correo)}" required autocomplete="off"></label><label class="campo">Grupo<select class="elige" name="grupo">${opciones(Object.keys(GRUPOS), x.grupo)}</select></label><div class="pie-form"><button class="boton">Guardar</button>${S.baja === x.id ? '' : btn(`baja:${x.id}`, 'Dar de baja', 'enlace')}</div></form>${S.baja === x.id ? `<div class="barra-fin"><p>¿Seguro? Se borran sus notas y sus faltas.</p>${btn(`bajaSi:${x.id}`, 'Sí, dar de baja', 'boton peligro')}${btn('baja:', 'No', 'boton borde')}</div>` : ''}`) : ''}${faltasDe(x)}${admin() ? '' : '<p class="gris">Para cambiar sus datos o su grupo, habla con secretaría.</p>'}</div></div>`;
+    ${admin() ? comentario(x) : tarjeta(`Comentario para ${contacto(x)}`, `<form class="cuerpo" data-envia="comenta:${x.id}"><label class="campo"><span class="oculto">Comentario</span><textarea name="texto" required>${x.comentario ? esc(x.comentario.texto) : ''}</textarea></label><div class="pie-form"><button class="boton">Enviar el comentario</button></div></form>`, x.comentario ? `<span>${esc(x.comentario.quien)}, ${x.comentario.cuando}</span>` : '')}
+    </div><div class="c4">${admin() ? tarjeta('Datos', `<form class="cuerpo" data-envia="datos:${x.id}"><label class="campo">Nombre y apellido<input name="nombre" value="${esc(x.nombre)}" required autocomplete="off"></label><label class="campo">Correo para entrar<input name="correo" type="email" value="${esc(x.correo)}" required autocomplete="off"></label><label class="campo">El correo es de<select class="elige" name="titular">${opcion('familia', !suya(x), 'La familia')}${opcion('alumno', suya(x), 'El alumno, mayor de edad')}</select></label><label class="campo">Grupo<select class="elige" name="grupo">${opciones(Object.keys(GRUPOS), x.grupo)}</select></label><div class="pie-form"><button class="boton">Guardar</button>${S.baja === x.id ? '' : btn(`baja:${x.id}`, 'Dar de baja', 'enlace')}</div></form>${S.baja === x.id ? `<div class="barra-fin"><p>¿Seguro? Se borran sus notas y sus faltas.</p>${btn(`bajaSi:${x.id}`, 'Sí, dar de baja', 'boton peligro')}${btn('baja:', 'No', 'boton borde')}</div>` : ''}`) : ''}${faltasDe(x)}${admin() ? '' : '<p class="gris">Para cambiar sus datos o su grupo, habla con secretaría.</p>'}</div></div>`;
 };
 const medias = () => PARTES.map((_, k) => { const v = delGrupo(S.grupo).map((x) => x.notas[1][k]).filter(Number.isFinite); return v.length ? `${Math.round(v.reduce((s, q) => s + pct(q, k), 0) / v.length)} %` : ''; });
 // se guarda solo mientras escribes; a las familias les llega cuando se envía
 const familias = (n) => (n === 1 ? 'una familia' : `${n} familias`);
 const estadoNotas = () => {
   const g = S.grupo, f = faltanNotas(g), l = listas(g), ya = yaEnviadas(g), n = l.length;
-  if (S.confirma && n) return `<p>${ya ? `Le llegará el cambio a ${n === 1 ? `la familia de ${esc(l[0].nombre)}` : familias(n)}.` : `Las notas les llegarán a ${familias(n)}.`}</p><div class="marcas">${btn('confirma:', 'Todavía no', 'boton borde')}${btn('envia', 'Sí, enviar')}</div>`;
+  if (S.confirma && n) return `<p>${ya ? `Le llegará el cambio a ${n === 1 ? esc(contacto(l[0])) : familias(n)}.` : `Las notas les llegarán a ${familias(n)}.`}</p><div class="marcas">${btn('confirma:', 'Todavía no', 'boton borde')}${btn('envia', 'Sí, enviar')}</div>`;
   const [t, q] = f && !ya ? [marca(f === 1 ? 'Falta 1 alumno' : `Faltan ${f} alumnos`, 'ojo', E.reloj), 'Se guarda solo. Las familias no ven nada todavía.']
     : n ? [marca(!ya ? 'Sin enviar' : n === 1 ? '1 cambio sin enviar' : `${n} cambios sin enviar`, 'ojo'), ya ? 'Está guardado. Las familias siguen viendo la nota anterior.' : 'Están todas y guardadas. Las familias no las ven todavía.']
       : [marca('Enviadas', 'bien'), f ? `Falta poner las de ${f === 1 ? '1 alumno' : `${f} alumnos`}.` : 'Las familias tienen estas mismas notas.'];
@@ -330,7 +335,7 @@ const estadoNotas = () => {
 };
 V.mensajes = () => {
   const l = abiertas(), hechas = S.peticiones.filter((p) => p.estado === 'hecha' && misGrupos().includes(S.alumnos[p.alumno].grupo)).reverse();
-  const de = (x) => (x.id === 'martareyes' ? 'Marta Reyes' : `Familia de ${nombreCorto(x)}`);
+  const de = (x) => (suya(x) ? x.nombre : `Familia de ${nombreCorto(x)}`);
   return cab('Mensajes', l.length ? marca(`${l.length} sin contestar`, 'ojo', E.reloj) : marca('Todo contestado', 'bien')) + l.map((p) => {
     const x = S.alumnos[p.alumno], n = x.notas[1], ok = completa(n);
     const baja = ok && PARTES.map(([q], i) => [q, pct(n[i], i)]).sort((a, b) => a[1] - b[1])[0];
@@ -355,7 +360,7 @@ const filas = () => {
 };
 V.alumnos = () => {
   return cab('Alumnos', '', admin() ? btn('alta', S.alta ? 'Cerrar' : 'Añadir alumno', `boton ${S.alta ? 'borde' : ''}`) : '') + `
-  ${S.alta && admin() ? tarjeta('Alumno nuevo', `<form class="cuerpo filtros" data-envia="alta"><label class="campo">Nombre y apellido<input name="nombre" required autocomplete="off"></label><label class="campo">Correo de la familia<input name="correo" type="email" required autocomplete="off"></label><label class="campo corto">Grupo<select class="elige" name="grupo">${opciones(Object.keys(GRUPOS), 'J1')}</select></label><button class="boton">Guardar</button></form>`) : ''}
+  ${S.alta && admin() ? tarjeta('Alumno nuevo', `<form class="cuerpo filtros" data-envia="alta"><label class="campo">Nombre y apellido<input name="nombre" required autocomplete="off"></label><label class="campo">Correo para entrar<input name="correo" type="email" required autocomplete="off"></label><label class="campo corto">El correo es de<select class="elige" name="titular">${opcion('familia', true, 'La familia')}${opcion('alumno', false, 'El alumno, mayor de edad')}</select></label><label class="campo corto">Grupo<select class="elige" name="grupo">${opciones(Object.keys(GRUPOS), 'J1')}</select></label><button class="boton">Guardar</button></form>`) : ''}
   <section class="tarjeta"><div class="cuerpo filtros"><label class="campo">Buscar<input id="busca" type="search" value="${esc(S.buscar)}" placeholder="Nombre del alumno" autocomplete="off"></label><label class="campo corto">Grupo${eligeGrupo(misGrupos(), 'grupo', S.grupo, 'Todos los grupos')}</label></div>
   <div class="tabla ficha"><table><thead><tr><th>Alumno</th><th>Grupo</th><th>Profesor</th><th class="n">Faltas y retrasos</th><th class="n">Total</th></tr></thead><tbody id="filas">${filas()}</tbody></table></div></section>`;
 };
@@ -366,13 +371,16 @@ V.avisos = () => cab('Avisos', 'Las familias los ven en su inicio') + `<div clas
 /* ---------- entrada ---------- */
 const entrada = () => `<div class="entrada"><header class="rojo"><svg viewBox="0 0 71 71" aria-hidden="true"><path d="M71 0A71 71 0 0 1 0 71V41A41 41 0 0 0 41 0Z"/></svg><a href="../" aria-label="1english, ir a la web"><img src="../img/logo-blanco.png" alt="" width="144"></a><p class="hola" lang="en">Hello.</p></header>
   <main class="blanco"><form data-envia="entra"><h1 tabindex="-1">Entra en tu academia</h1><label class="campo" style="margin-top:24px">Tu correo<input type="email" name="correo" placeholder="nombre@correo.es" autocomplete="off" required></label><button class="boton">Enviarme el enlace</button><p class="gris">Sin contraseñas: te llega un correo, lo pulsas y ya estás dentro.</p></form>
-  <div class="pruebas"><h2>Para probar la maqueta, entra como</h2><div class="opciones">${[['familia', 'Familia'], ['alumna', 'Alumna mayor'], ['profe', 'Chris, profesor'], ['theo', 'Theo, profesor'], ['admin', 'Secretaría']].map(([k, t]) => op(`papel:${k}`, t).replace(' aria-pressed="false"', '')).join('')}</div></div></main></div>`;
+  <div class="pruebas"><h2>Para probar la maqueta, entra como</h2><div class="opciones">${[['familia', 'Familia o alumno'], ['profe', 'Profesor'], ['admin', 'Secretaría']].map(([k, t]) => op(`papel:${k}`, t).replace(' aria-pressed="false"', '')).join('')}</div></div></main></div>`;
 
 /* ---------- pintar ---------- */
 const n0 = (p) => ['profe', 'theo', 'admin'].includes(p);
-const SITIO = ['papel', 'vista', 'grupo', 'parte', 'dia', 'ficha', 'vuelta', 'hijo'];
+const SITIO = ['papel', 'vista', 'grupo', 'parte', 'dia', 'ficha', 'vuelta', 'hijo', 'cuenta'];
 const pinta = (foco, atras) => {
-  $('#papel').value = S.papel;
+  $('#papel').value = S.papel === 'theo' ? 'profe' : S.papel;
+  const p = S.papel === 'familia' ? [['familia:ana', 'Ana, 2 hijos'], ['familia:marta', 'Marta, adulta']] : n0(S.papel) && !admin() ? [['profe', 'Chris'], ['theo', 'Theo']] : [];
+  $('#persona').hidden = !p.length;
+  $('#persona').innerHTML = p.map(([v, t]) => opcion(v, v === (S.papel === 'familia' ? `familia:${S.cuenta}` : S.papel), t)).join('');
   const m = MENU[S.papel];
   if (!m) { $('#app').innerHTML = entrada(); document.title = 'Acceso · 1english'; } else {
     const dentro = { grupo: 'grupos', lista: 'grupos', ficha: S.vuelta === 'grupo' ? 'grupos' : S.vuelta }; // pantallas de segundo nivel
@@ -395,7 +403,7 @@ const di = (t, mal) => { const d = $('#dicho'); d.innerHTML = `${mal ? E.ojo : E
 /* ---------- lo que hace cada botón ---------- */
 const HACE = {
   ir: (v) => { S.vista = v; S.baja = ''; S.soloFlojos = false; if (v === 'alumnos' && S.vuelta !== 'alumnos') { S.grupo = 'Todos'; S.buscar = ''; } S.vuelta = ''; return true; },
-  papel: (p) => { $('#dicho').classList.remove('sale'); Object.assign(S, { papel: p, vista: '', vuelta: '', grupo: 'Todos', parte: 'alumnos', mes: 4, alta: false, altaGrupo: false, baja: '', deProfe: '', soloFlojos: false }); return true; },
+  papel: (p, cuenta = 'ana') => { $('#dicho').classList.remove('sale'); Object.assign(S, { cuenta, hijo: CUENTAS[cuenta].alumnos.find((q) => S.alumnos[q]) || S.hijo, papel: p, vista: '', vuelta: '', grupo: 'Todos', parte: 'alumnos', mes: 4, alta: false, altaGrupo: false, baja: '', deProfe: '', soloFlojos: false }); return true; },
   hijo: (id) => { S.hijo = id; }, tri: (t) => { S.tri = Number(t); }, tipo: (t) => { S.tipo = t; },
   soloFlojos: () => { S.soloFlojos = !S.soloFlojos; }, deProfe: (p) => { S.deProfe = p; },
   verGrupo: (g, parte) => { $('#dicho').classList.remove('sale'); Object.assign(S, { vista: 'grupo', grupo: g, parte: parte || 'alumnos', confirma: false, fila: 0, mes: 4, soloFlojos: false }); return true; },
@@ -416,7 +424,7 @@ const HACE = {
       delete S.lista[`${x.id}|${iso}`];
     });
     S.hechas[`${g}|${iso}`] = true; S.vista = 'grupo'; S.parte = 'lista';
-    const no = l.filter((x, i) => e[i] === 'falta' && !avisado(x, iso));
+    const no = l.filter((x, i) => e[i] === 'falta' && !avisado(x, iso) && !suya(x));
     di(iso === AHORA && no.length ? `Lista guardada. Avisamos a la familia de ${no.map(nombreCorto).join(', ')}.` : 'Lista guardada.');
     return true;
   },
@@ -440,12 +448,12 @@ const ENVIA = {
   entra: () => di('Esto es una maqueta: elige abajo como quién quieres entrar.', true),
   pide: (d) => { S.peticiones.push({ n: Date.now(), alumno: quien().id, tipo: S.tipo || 'comentario', texto: d.texto, estado: 'abierta' }); di('Enviado. Te avisaremos cuando te contesten.'); },
   contesta: (d, n) => { const p = S.peticiones.find((q) => q.n === Number(n)); p.estado = 'hecha'; p.resp = d.texto; p.de = MENU[S.papel].nombre; di('Enviado. Ya lo ven en sus mensajes.'); },
-  comenta: (d, id) => { S.alumnos[id].comentario = { texto: d.texto, quien: admin() ? GRUPOS[S.alumnos[id].grupo].profe : MENU[S.papel].nombre, cuando: 'hoy' }; di('Enviado. La familia ya lo ve.'); },
+  comenta: (d, id) => { S.alumnos[id].comentario = { texto: d.texto, quien: admin() ? GRUPOS[S.alumnos[id].grupo].profe : MENU[S.papel].nombre, cuando: 'hoy' }; di(`Enviado. Ya lo ve ${contacto(S.alumnos[id])}.`); },
   aviso: (d) => { S.avisos.unshift({ para: S.para || 'Todos', texto: d.texto, cuando: 'Hoy' }); di('Aviso enviado.'); },
   alta: (d) => {
     if (lleno(d.grupo)) return false;
     const id = `n${Date.now()}`;
-    S.alumnos[id] = { id, nombre: d.nombre, correo: d.correo, grupo: d.grupo, notas: { 1: [], 2: [] }, enviada: [], faltas: [], comentario: null };
+    S.alumnos[id] = { id, nombre: d.nombre, correo: d.correo, titular: d.titular, grupo: d.grupo, notas: { 1: [], 2: [] }, enviada: [], faltas: [], comentario: null };
     S.alta = false; di(`${d.nombre} ya está en ${d.grupo}.`);
   },
   datos: (d, id) => {
@@ -544,5 +552,5 @@ document.addEventListener('paste', (e) => {
 });
 document.addEventListener('focusin', (e) => { if (e.target.matches('.puntos')) e.target.select(); });
 addEventListener('popstate', (e) => { if (e.state) { Object.assign(S, e.state); if (S.vista === 'ficha' && !S.alumnos[S.ficha]) S.vista = ''; pinta(true, true); } });
-$('#papel').addEventListener('change', (e) => { HACE.papel(e.target.value); pinta(true); });
+['#papel', '#persona'].forEach((q) => $(q).addEventListener('change', (e) => { HACE.papel(...e.target.value.split(':')); pinta(true); $(q).focus(); }));
 pinta();
