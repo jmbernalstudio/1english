@@ -332,72 +332,9 @@ if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
   });
 }
 
-/* ---------- icono de la pestaña: se monta el «1» en rojo y, a partir de él, la torre ----------
-   Los navegadores no reproducen un GIF aquí, así que se dibuja cada paso y se cambia el icono.
-   Safari suele dejar fijo el de siempre. Con la pestaña de fondo, se queda la torre entera. */
-if (!quieto) {
+/* ---------- icono de la pestaña: con el navegador en oscuro, colores más claros para que se vea ---------- */
+if (matchMedia('(prefers-color-scheme: dark)').matches) {
   const icono = $('#icono');
-  const lienzo = document.createElement('canvas');
-  lienzo.width = lienzo.height = 32;
-  const c = lienzo.getContext('2d');
-  // con el navegador en oscuro, los mismos colores más claros para que se vean
-  const oscuro = matchMedia('(prefers-color-scheme: dark)');
-  const colores = () => (oscuro.matches ? ['#F0566F', '#93A5E0'] : ['#D62A4A', '#2C449B']);
-  const VUELTA = 7000, ENTERA = 2100, SALE = 6000;
-  const G = Math.PI / 2;
-  const entre = (t, a, b) => Math.min(1, Math.max(0, (t - a) / (b - a)));
-
-  const dibuja = (t) => {
-    const [rojo, azul] = colores();
-    // lo que le falta a cada pieza para estar en su sitio: 1 fuera, 0 colocada
-    const falta = (a, b, x, y) => (1 - entre(t, a, b)) ** 3 + entre(t, x, y) ** 3;
-    const anillo = (desde, hasta) => {
-      c.beginPath();
-      c.arc(16, 19, 6, desde, hasta);
-      c.arc(16, 19, 3, hasta, desde, true);
-      c.fill();
-    };
-    c.clearRect(0, 0, 32, 32);
-
-    // la torre, en azul
-    c.fillStyle = azul;
-    const vuelta = 3 * G * (1 - falta(1000, 1600, 6200, 6500));
-    if (vuelta > 0.02) anillo(G, G + vuelta);
-    c.fillRect(6 - 18 * falta(800, 1200, 6250, 6550), 29, 10, 3);
-    c.fillRect(10, 25 + 8 * falta(1000, 1300, 6200, 6450), 3, 4);
-    c.fillRect(10, 10 - 14 * falta(1450, 1800, 6100, 6400), 12, 2);
-    const techo = -14 * falta(1650, ENTERA, SALE, 6300);
-    c.beginPath();
-    c.moveTo(16, techo);
-    c.lineTo(22, 9 + techo);
-    c.lineTo(10, 9 + techo);
-    c.fill();
-
-    // el «1», en rojo: el arco gira, el palo cae y la base entra
-    c.fillStyle = rojo;
-    const arco = 1 - falta(0, 450, 6450, 6750);
-    if (arco > 0.02) anillo(0, G * arco);
-    c.fillRect(19, 25 - 30 * falta(200, 600, 6500, 6800), 3, 4);
-    c.fillRect(16 + 18 * falta(400, 800, 6550, 6850), 29, 10, 3);
-    icono.href = lienzo.toDataURL();
-  };
-
-  let inicio = 0, reloj = 0;
-  const paso = () => {
-    const t = (performance.now() - inicio) % VUELTA;
-    dibuja(t);
-    // entera no hace falta redibujar: espera hasta que toque salir
-    reloj = setTimeout(paso, t > ENTERA && t < SALE - 80 ? SALE - t : 80);
-  };
-  const cambia = () => {
-    clearTimeout(reloj);
-    if (document.hidden) { dibuja(ENTERA); return; }
-    inicio = performance.now() - ENTERA - 50; // empieza ya montada
-    paso();
-  };
-  document.addEventListener('visibilitychange', cambia);
-  addEventListener('load', () => {
-    $$('link[rel="icon"]').forEach((l) => { if (l !== icono) l.remove(); }); // con varios, el navegador elige otro y no se mueve
-    cambia();
-  });
+  $$('link[rel="icon"]').forEach((l) => { if (l !== icono) l.remove(); }); // con varios, el navegador puede elegir otro
+  icono.href = icono.dataset.oscuro;
 }
