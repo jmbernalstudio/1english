@@ -481,11 +481,18 @@ fieldset .tres { margin-top: 12px; }
   .nombres [aria-current="true"]::before { background: var(--azul); }
 
   .nivel, .cambridge, .dudas, .profes { padding-block: 48px; }
-  .campo { grid-column: 1 / -1; }
-  .campo-edad button { width: 64px; }
+  /* nombre y edad en una fila; las dos preguntas, en dos columnas: así cabe en una pantalla */
+  .nivel { padding-top: 32px; }
+  .entrada { margin-top: 12px; }
+  .campos { margin-top: 20px; grid-template-columns: max-content minmax(0, 1fr); gap: 42px 12px; align-items: end; }
+  .campos > .tres { grid-column: 1 / -1; grid-template-columns: minmax(0, 1fr) 148px; align-items: end; }
+  .campo-nombre { grid-column: auto; }
+  .campo-caja, fieldset .tres { margin-top: 8px; }
+  .campo-edad button { width: 44px; }
+  .campo-edad .error { width: 148px; line-height: 17px; margin-top: 4px; white-space: normal; }
   .opcion { padding: 0 4px; line-height: 20px; }
-  fieldset + fieldset .tres { grid-template-columns: minmax(0, 1fr); gap: 8px; }
-  .campos .tres:first-child { row-gap: 40px; }
+  fieldset .tres { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+  fieldset:first-of-type legend { white-space: nowrap; }
   .globo { margin-bottom: 52px; padding: 24px; }
   .globo::after { left: 24px; }
   .mensaje .boton { width: 100%; }
