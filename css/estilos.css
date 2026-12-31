@@ -200,7 +200,7 @@ fieldset .tres { margin-top: 12px; }
 /* ---------- dudas ---------- */
 .dudas { padding: 32px 0; }
 .dudas-rejilla { margin-top: 32px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
-.duda { height: max(190px, calc(204 * var(--u))); padding: 20px 24px; display: flex; flex-direction: column; justify-content: space-between; border: 2px solid var(--blanco); background: var(--azul); color: var(--blanco); text-align: left; text-decoration: none; transition: background-color .25s, color .25s; }
+.duda { height: max(190px, calc(204 * var(--u))); padding: 20px 24px; display: flex; flex-direction: column; justify-content: space-between; border: 2px solid var(--blanco); background: var(--azul); color: var(--blanco); text-align: left; text-decoration: none; transition: background-color var(--relleno), color var(--relleno), border-color var(--relleno); }
 .duda .t24 { display: block; text-wrap: balance; }
 .duda-respuesta { display: none; }
 .duda-respuesta .t24 { margin-bottom: 4px; color: var(--rojo); }
@@ -263,6 +263,7 @@ fieldset .tres { margin-top: 12px; }
   .opcion:not(:has(:checked)):hover,
   .duda[aria-expanded="false"]:hover,
   .duda-otra:hover { background: var(--azul-claro); color: var(--azul); }
+  .duda[aria-expanded="false"]:hover, .duda-otra:hover { border-color: var(--azul-claro); }   /* el borde se funde con el fondo */
   .campo-edad button:hover { background: var(--azul); color: var(--blanco); }
 
   /* enlaces */
