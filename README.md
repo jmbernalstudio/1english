@@ -42,3 +42,7 @@ En `index.html`, cambia el valor de `?v=` del archivo que hayas tocado. Así el 
 ## Loader
 
 `loader/loader-1-rojo.svg` y `loader/loader-1-blanco.svg`: el «1» del logo se monta pieza a pieza y se repite. Está guardado, pero la web todavía no lo usa. Se pone con `<img src="loader/loader-1-rojo.svg" alt="Cargando" width="56">`.
+
+## Zona de alumnos (maqueta)
+
+`alumnos/`: maqueta que se puede tocar, con datos inventados, para familias, alumnos mayores, profesores y dirección. No tiene usuarios ni guarda nada fuera del navegador. No poner aquí datos reales de alumnos: el repositorio es público.
