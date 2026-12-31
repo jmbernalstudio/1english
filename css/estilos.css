@@ -27,6 +27,7 @@
   /* movimiento */
   --sale: cubic-bezier(.23, 1, .32, 1);
   --mueve: cubic-bezier(.77, 0, .175, 1);
+  --relleno: .25s ease;      /* fundido al pasar por encima */
 }
 
 /* ---------- base ---------- */
@@ -54,12 +55,11 @@ strong { font-weight: 700; }
 .blanco { background: var(--blanco); color: var(--azul); }
 
 /* botones */
-.boton { height: var(--boton); padding: 0 24px; display: inline-flex; align-items: center; justify-content: center; gap: 12px; font-weight: 700; text-decoration: none; white-space: nowrap; transition: transform .16s var(--sale), background-color .3s, color .3s, border-color .3s; }
+.boton { height: var(--boton); padding: 0 24px; display: inline-flex; align-items: center; justify-content: center; gap: 12px; font-weight: 700; text-decoration: none; white-space: nowrap; transition: transform .16s var(--sale), background-color var(--relleno), color var(--relleno), border-color var(--relleno); }
 .boton:active { transform: scale(.97); }
 .boton svg { flex: none; }
 .boton-blanco { background: var(--blanco); color: var(--rojo); }
 .boton-rojo { background: var(--rojo); color: var(--blanco); }
-@media (hover: hover) and (pointer: fine) { .boton:not(.contacto):hover { transform: scale(1.03); } }
 
 /* foco de teclado: anillo doble, se ve sobre cualquier fondo */
 :is(a, button):focus-visible { outline: 3px solid var(--azul); outline-offset: 3px; box-shadow: 0 0 0 3px var(--blanco); }
@@ -76,22 +76,22 @@ strong { font-weight: 700; }
 
 /* ---------- franja y menú ---------- */
 .franja { height: var(--franja); padding: 0 var(--margen); display: flex; align-items: center; justify-content: space-between; background: var(--rojo-oscuro); color: var(--blanco); border-bottom: 1px solid var(--blanco); }
-.franja a { padding: 12px 0; }
+.franja a { padding: 11.5px 0; }
 .franja-contacto { display: flex; gap: 32px; }
 .alumnos { display: flex; align-items: center; gap: 8px; text-decoration: none; }
-.franja .alumnos span { text-decoration: underline; }
 
 .menu { position: sticky; top: 0; z-index: 40; height: var(--menu); margin-bottom: calc(var(--menu) * -1); padding: 0 var(--margen); display: flex; align-items: center; justify-content: space-between; color: var(--blanco); transition: background-color .3s, box-shadow .3s, color .3s; }
 .logo { position: relative; }
 .logo img { width: 144px; height: auto; transition: opacity .3s; }
 .logo-color { position: absolute; inset: 0 auto auto 0; opacity: 0; }
 .menu nav { position: absolute; left: 50%; transform: translateX(-50%); display: flex; gap: 32px; }
-.enlace { padding: 12px 0; text-decoration: none; text-underline-offset: 6px; }
-.enlace:hover { text-decoration: underline; }
+.enlace { padding: 12px 0; }
+/* la línea de debajo de los enlaces, en fundido */
+.enlace { text-decoration: underline transparent 1px; text-underline-offset: 6px; transition: text-decoration-color var(--relleno); }
+.franja a:not(.alumnos), .franja .alumnos span, .pie a, .llamar a { text-decoration: underline 1px; transition: text-decoration-thickness var(--relleno); }
 .menu-derecha { display: flex; align-items: center; gap: 32px; }
-.menu-derecha .alumnos { opacity: 0; visibility: hidden; transition: opacity .3s, visibility .3s; }
+.menu-derecha .alumnos { opacity: 0; visibility: hidden; transition: opacity .3s, visibility .3s, text-decoration-color var(--relleno); }
 .contacto { border: 2px solid currentColor; padding: 0 22px; }
-@media (hover: hover) { .contacto:hover { background: var(--blanco); color: var(--rojo); border-color: var(--blanco); } }
 
 /* al bajar */
 .menu.bajado { background: var(--blanco); color: var(--azul); box-shadow: 0 -16px 32px 24px rgb(44 68 155 / .14); }
@@ -117,19 +117,19 @@ a.portada-pie { right: var(--margen); }
 .cursos-blanco .arco { top: 100%; }
 .cursos-cabecera { position: absolute; inset: 48px var(--margen) auto; display: flex; align-items: flex-end; justify-content: space-between; color: var(--blanco); }
 .flechas { display: flex; gap: 12px; }
-.flecha { width: var(--boton); height: var(--boton); display: grid; place-items: center; border: 2px solid var(--blanco); transition: transform .16s var(--sale); }
+.flecha { width: var(--boton); height: var(--boton); display: grid; place-items: center; border: 2px solid var(--blanco); transition: transform .16s var(--sale), background-color var(--relleno), color var(--relleno); }
 .flecha:active { transform: scale(.97); }
-@media (hover: hover) and (pointer: fine) { .flecha:hover { transform: scale(1.03); } }
 .pista { --paso: calc(54vw + 24px); position: absolute; left: var(--margen); top: calc(160 * var(--u) + 80px); bottom: 72px; transform: translateX(calc(var(--i, 0) * -1 * var(--paso) + var(--arrastre, 0px))); transition: transform .6s cubic-bezier(.2, .8, .2, 1); cursor: grab; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
 .pista.arrastrando { transition: none; cursor: grabbing; }
 .curso { position: absolute; left: calc(var(--pos) * var(--paso)); top: 0; bottom: 0; width: 54vw; }
 .curso img { width: 100%; height: 100%; object-fit: cover; pointer-events: none; }
 .curso-texto { position: absolute; left: 24px; bottom: 24px; width: 460px; padding: 28px 32px; background: var(--blanco); opacity: 0; transition: opacity .5s; }
 .curso.activo .curso-texto { opacity: 1; }
+.curso::after { content: ""; position: absolute; inset: 0; background: var(--azul); opacity: 0; pointer-events: none; transition: opacity var(--relleno); }
 .curso-texto .t24 { margin-top: 4px; }
 .curso-texto p:last-child { margin-top: 12px; }
 .nombres { position: absolute; inset: auto var(--margen) 0; height: 72px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 24px; align-items: center; }
-.nombres button { height: 48px; border-top: 4px solid var(--azul-medio); text-align: left; transition: border-color .3s; }
+.nombres button { height: 48px; border-top: 4px solid var(--azul-medio); text-align: left; transition: border-color var(--relleno); }
 .nombres [aria-current="true"] { border-color: var(--azul); font-weight: 700; }
 
 /* ---------- nivel ---------- */
@@ -149,15 +149,15 @@ a.portada-pie { right: var(--margen); }
 .campo-edad input::-webkit-inner-spin-button, .campo-edad input::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
 .campo input::placeholder { color: var(--azul); opacity: .78; font-weight: 500; }
 .campo-caja:has(input:focus-visible) { box-shadow: inset 0 0 0 2px var(--azul); }
-.campo-edad button { flex: none; width: 52px; display: grid; place-items: center; }
+.campo-edad button { flex: none; width: 52px; display: grid; place-items: center; transition: background-color var(--relleno), color var(--relleno); }
 .campo-edad button:first-child { border-right: 2px solid var(--azul); }
 .campo-edad button:last-child { border-left: 2px solid var(--azul); }
 .campo-edad .mal button { border-color: var(--rojo); }
-.campo-edad button:is(:hover, :focus-visible) { background: var(--azul); color: var(--blanco); outline: 0; box-shadow: none; }
+.campo-edad button:focus-visible { background: var(--azul); color: var(--blanco); outline: 0; box-shadow: none; }
 .error { position: absolute; margin-top: 2px; color: var(--rojo); font-weight: 700; white-space: nowrap; }
 legend { padding: 0; font-weight: 700; }
 fieldset .tres { margin-top: 12px; }
-.opcion { height: var(--boton); display: flex; align-items: center; justify-content: center; border: 2px solid var(--azul); background: var(--blanco); font-weight: 700; text-align: center; cursor: pointer; }
+.opcion { height: var(--boton); display: flex; align-items: center; justify-content: center; border: 2px solid var(--azul); background: var(--blanco); font-weight: 700; text-align: center; cursor: pointer; transition: background-color var(--relleno), color var(--relleno); }
 .opcion input { position: absolute; opacity: 0; width: 1px; height: 1px; }
 .opcion:has(:checked) { background: var(--azul); color: var(--blanco); }
 .opcion:has(:focus-visible) { outline: 3px solid var(--azul); outline-offset: 3px; }
@@ -231,8 +231,37 @@ fieldset .tres { margin-top: 12px; }
 .pie-columnas img { width: 144px; height: auto; margin-top: -2px; }
 .pie-columnas strong { display: block; margin-bottom: 8px; }
 .pie-columnas p { margin-top: -.6px; }
-.pie-columnas a { display: block; }
+.pie-columnas a { display: block; width: fit-content; }
 .legal { margin-top: 56px; padding-top: 24px; display: flex; gap: 24px; border-top: 2px solid var(--blanco); }
+
+/* ---------- al pasar por encima ----------
+   Botones: el fondo se rellena en fundido. Enlaces: la línea de debajo.
+   Solo con ratón:
+   en pantallas táctiles el hover se queda pegado al tocar. */
+@media (hover: hover) and (pointer: fine) {
+  /* botones llenos: pasan a azul */
+  .boton-blanco:hover, .boton-rojo:hover, .bajado .contacto:hover { background: var(--azul); color: var(--blanco); border-color: var(--azul); }
+
+  /* botones con contorno: se llenan de blanco */
+  .contacto:hover { background: var(--blanco); color: var(--rojo); border-color: var(--blanco); }
+  .flecha:hover, .duda-otra:hover { background: var(--blanco); color: var(--azul); }
+
+  /* opciones sin elegir: azul claro, porque el azul lleno significa «elegida» */
+  .opcion:not(:has(:checked)):hover { background: var(--azul-claro); color: var(--azul); }
+  .campo-edad button:hover { background: var(--azul); color: var(--blanco); }
+
+  /* dudas cerradas: medio tono, porque la blanca es la abierta */
+  .duda[aria-expanded="false"]:hover { background: #5669AF; }
+
+  /* enlaces */
+  .enlace:hover { text-decoration-color: currentColor; }
+  .franja a:hover, .franja .alumnos:hover span, .pie a:hover, .llamar a:hover { text-decoration-thickness: 3px; }
+  .nombres button:hover { border-color: var(--azul); }
+
+  /* el curso de al lado también se pulsa */
+  .curso:not(.activo) { cursor: pointer; }
+  .curso:not(.activo):hover::after { opacity: .4; }
+}
 
 /* ---------- parada del scroll en cada sección ---------- */
 .portada, .cursos, .nivel, .cambridge, .dudas, .aula, .profes { scroll-snap-align: start; }
@@ -295,7 +324,7 @@ fieldset .tres { margin-top: 12px; }
 }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
-  .pista, .boton, .flecha { transition: none; }
+  .pista { transition: none; }
 }
 
 @keyframes gira { from { transform: rotate(-90deg); } }
