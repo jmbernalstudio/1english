@@ -10,6 +10,7 @@
   /* marca */
   --rojo: #D62A4A;
   --rojo-oscuro: #BF2140;   /* el 1 de la portada y la franja */
+  --rojo-pulsado: #A31A35;  /* botón blanco al pulsar */
   --rojo-claro: #F3BDC7;    /* puntos sin llenar */
   --azul: #2C449B;
   --azul-medio: #7685BE;    /* cursos sin elegir */
@@ -239,8 +240,11 @@ fieldset .tres { margin-top: 12px; }
    Solo con ratón:
    en pantallas táctiles el hover se queda pegado al tocar. */
 @media (hover: hover) and (pointer: fine) {
-  /* botones llenos: pasan a azul */
-  .boton-blanco:hover, .boton-rojo:hover, .bajado .contacto:hover { background: var(--azul); color: var(--blanco); border-color: var(--azul); }
+  /* botón blanco: rojo oscuro, el mismo del 1 de la portada */
+  .boton-blanco:hover { background: var(--rojo-oscuro); color: var(--blanco); }
+
+  /* botón rojo: pasa a azul */
+  .boton-rojo:hover, .bajado .contacto:hover { background: var(--azul); color: var(--blanco); border-color: var(--azul); }
 
   /* botones con contorno: se llenan de blanco */
   .contacto:hover { background: var(--blanco); color: var(--rojo); border-color: var(--blanco); }
@@ -262,6 +266,9 @@ fieldset .tres { margin-top: 12px; }
   .curso:not(.activo) { cursor: pointer; }
   .curso:not(.activo):hover::after { opacity: .4; }
 }
+
+/* al pulsar: también con el dedo */
+.boton-blanco:active { background: var(--rojo-pulsado); color: var(--blanco); }
 
 /* ---------- parada del scroll en cada sección ---------- */
 .portada, .cursos, .nivel, .cambridge, .dudas, .aula, .profes { scroll-snap-align: start; }
