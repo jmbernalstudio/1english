@@ -203,6 +203,14 @@ if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
       onda.style.setProperty('--orden', i);
       ondas.append(onda);
     }
+    if (b.matches('.boton-blanco')) {
+      const copia = document.createElement('span');
+      copia.className = 'texto-blanco';
+      copia.setAttribute('aria-hidden', 'true');
+      copia.append(...[...b.childNodes].map((n) => n.cloneNode(true)));
+      b.append(copia);
+      b.addEventListener('pointerenter', () => b.style.setProperty('--ancho', b.offsetWidth + 'px'));
+    }
     b.append(ondas);
     b.classList.add('con-ondas');
   });

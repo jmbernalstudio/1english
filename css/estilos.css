@@ -67,6 +67,10 @@ strong { font-weight: 700; }
 .ondas { position: absolute; inset: 0; z-index: -1; pointer-events: none; }
 .ondas i { position: absolute; left: -115%; top: 50%; width: 230%; aspect-ratio: 1; margin-top: -115%; border-radius: 50%; background: var(--rojo-oscuro); transform: scale(0); transition: transform .5s ease; }
 .ondas i:nth-child(even) { background: var(--rojo); }
+
+/* en el botón blanco, una copia del texto en blanco se descubre justo con la primera onda: así se lee siempre */
+.boton-blanco .ondas { z-index: 1; }
+.texto-blanco { position: absolute; inset: 0; z-index: 2; display: flex; align-items: center; justify-content: center; gap: 12px; color: var(--blanco); pointer-events: none; clip-path: circle(0 at 0 50%); transition: clip-path .5s ease; }
 .boton-blanco { background: var(--blanco); color: var(--rojo); }
 .boton-rojo { background: var(--rojo); color: var(--blanco); }
 
@@ -255,9 +259,8 @@ fieldset .tres { margin-top: 12px; }
   .con-ondas:hover .ondas i { transform: none; transition: transform var(--onda) calc(var(--orden) * var(--entre-ondas)); }
   .boton-blanco.con-ondas:hover:not(:active) { background: var(--blanco); }
   .boton-rojo.con-ondas:hover:not(:active) { background: var(--rojo); }
-  /* en el blanco, la primera onda va más ligera y el texto cambia a su paso: así se lee siempre */
-  .boton-blanco.con-ondas:hover { transition-delay: 0s, 0s, .14s; }
-  .boton-blanco.con-ondas:hover .ondas i:first-child { transition-duration: .8s; }
+  .boton-blanco.con-ondas:hover:not(:active) { color: var(--rojo); }
+  .con-ondas:hover .texto-blanco { clip-path: circle(calc(var(--ancho, 400px) * 1.15) at 0 50%); transition: clip-path var(--onda); }
 
   /* opciones sin elegir y dudas cerradas: el mismo azul claro */
   .opcion:not(:has(:checked)):hover,
