@@ -463,7 +463,7 @@ fieldset .tres { margin-top: 12px; }
 /* ---------- móvil ---------- */
 @media (max-width: 767px) {
   :root { --margen: 20px; --menu: 64px; --boton: 56px; --titulo: clamp(36px, 10.4vw, 56px); }
-  .franja-contacto a + a { display: none; }          /* WhatsApp y correo están en el menú y en el pie */
+  .franja-contacto a + a { display: none; }          /* el correo está en el pie */
   .logo img { width: 116px; }
 
   .cursos { gap: 24px 16px; padding-block: 48px 24px; }
