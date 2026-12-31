@@ -59,7 +59,7 @@ strong { font-weight: 700; }
 .boton:active { transform: scale(.97); }
 .boton svg { flex: none; }
 .boton-blanco { background: var(--blanco); color: var(--rojo); }
-.boton-rojo { background: var(--rojo); color: var(--blanco); }
+.boton-rojo { background: var(--rojo); color: var(--blanco); border: 2px solid var(--rojo); }
 
 /* foco de teclado: anillo doble, se ve sobre cualquier fondo */
 :is(a, button):focus-visible { outline: 3px solid var(--azul); outline-offset: 3px; box-shadow: 0 0 0 3px var(--blanco); }
@@ -241,8 +241,8 @@ fieldset .tres { margin-top: 12px; }
   /* botón blanco: rojo oscuro, el mismo del 1 de la portada */
   .boton-blanco:hover { background: var(--rojo-oscuro); color: var(--blanco); }
 
-  /* botón rojo: el mismo rojo oscuro */
-  .boton-rojo:hover, .bajado .contacto:hover { background: var(--rojo-oscuro); color: var(--blanco); border-color: var(--rojo-oscuro); }
+  /* botón rojo: se vacía y queda el contorno */
+  .boton-rojo:hover, .bajado .contacto:hover { background: var(--blanco); color: var(--rojo); border-color: var(--rojo); }
 
   /* botones con contorno: se llenan de blanco */
   .contacto:hover { background: var(--blanco); color: var(--rojo); border-color: var(--blanco); }
@@ -264,10 +264,9 @@ fieldset .tres { margin-top: 12px; }
   .curso:not(.activo):hover::after { opacity: .4; }
 }
 
-/* al pulsar: el mismo color, también con el dedo */
-.boton-rojo:active,
-.bajado .contacto:active,
+/* al pulsar: igual que al pasar por encima, también con el dedo */
 .boton-blanco:active { background: var(--rojo-oscuro); color: var(--blanco); }
+.boton-rojo:active, .bajado .contacto:active { background: var(--blanco); color: var(--rojo); border-color: var(--rojo); }
 
 /* ---------- parada del scroll en cada sección ---------- */
 .portada, .cursos, .nivel, .cambridge, .dudas, .aula, .profes { scroll-snap-align: start; }
