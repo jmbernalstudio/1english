@@ -28,8 +28,8 @@
   --sale: cubic-bezier(.23, 1, .32, 1);
   --mueve: cubic-bezier(.77, 0, .175, 1);
   --relleno: .25s ease;      /* fundido al pasar por encima */
-  --onda: 1.3s cubic-bezier(.33, 1, .68, 1);   /* lo que tarda cada onda */
-  --entre-ondas: .2s;
+  --onda: 1.7s cubic-bezier(.33, 1, .68, 1);   /* lo que tarda cada onda */
+  --entre-ondas: .27s;
 }
 
 /* ---------- base ---------- */
@@ -57,7 +57,7 @@ strong { font-weight: 700; }
 .blanco { background: var(--blanco); color: var(--azul); }
 
 /* botones */
-.boton { height: var(--boton); padding: 0 24px; display: inline-flex; align-items: center; justify-content: center; gap: 12px; font-weight: 700; text-decoration: none; white-space: nowrap; transition: transform .16s var(--sale), background-color var(--relleno), color var(--relleno), border-color var(--relleno); }
+.boton { height: var(--boton); padding: 0 24px; display: inline-flex; align-items: center; justify-content: center; gap: 12px; font-weight: 700; text-decoration: none; white-space: nowrap; transition: transform .16s var(--sale), background-color var(--relleno), color var(--relleno); }
 .boton:active { transform: scale(.97); }
 .boton svg { flex: none; }
 
@@ -98,16 +98,14 @@ strong { font-weight: 700; }
 /* la línea de debajo de los enlaces, en fundido */
 .enlace { text-decoration: underline transparent 1px; text-underline-offset: 6px; transition: text-decoration-color var(--relleno); }
 .franja a:not(.alumnos), .franja .alumnos span, .pie a, .llamar a { text-decoration: underline 1px; transition: text-decoration-thickness var(--relleno); }
-.menu-derecha { display: flex; align-items: center; gap: 32px; }
-.menu-derecha .alumnos { opacity: 0; visibility: hidden; transition: opacity .3s, visibility .3s, text-decoration-color var(--relleno); }
-.contacto { border: 2px solid currentColor; padding: 0 22px; }
+/* «Alumnos» y «Contáctanos» solo salen al bajar: en la portada ya están la franja y el botón de la prueba */
+.menu-derecha { display: flex; align-items: center; gap: 32px; opacity: 0; visibility: hidden; transition: opacity .3s, visibility .3s; }
 
 /* al bajar */
 .menu.bajado { background: var(--blanco); color: var(--azul); box-shadow: 0 -16px 32px 24px rgb(44 68 155 / .14); }
 .bajado .logo-blanco { opacity: 0; }
 .bajado .logo-color { opacity: 1; }
-.bajado .menu-derecha .alumnos { opacity: 1; visibility: visible; }
-.bajado .contacto { background: var(--rojo); color: var(--blanco); border-color: var(--rojo); }
+.bajado .menu-derecha { opacity: 1; visibility: visible; }
 
 /* ---------- portada ---------- */
 .portada { scroll-margin-top: var(--franja); position: relative; height: calc(800 * var(--u) - var(--franja)); overflow: clip; background: var(--rojo); color: var(--blanco); container-type: inline-size; }
@@ -248,8 +246,7 @@ fieldset .tres { margin-top: 12px; }
 @media (hover: hover) and (pointer: fine) {
   /* botones llenos, blanco y rojo: el rojo oscuro del 1 de la portada */
   .boton-blanco:hover,
-  .boton-rojo:hover,
-  .contacto:hover { background: var(--rojo-oscuro); color: var(--blanco); border-color: var(--rojo-oscuro); }
+  .boton-rojo:hover { background: var(--rojo-oscuro); color: var(--blanco); }
 
   /* flechas del carrusel: solo fundido */
   .flecha:hover { background: var(--blanco); color: var(--azul); }
@@ -257,10 +254,9 @@ fieldset .tres { margin-top: 12px; }
   /* con ondas, el color lo ponen los círculos */
   .con-ondas:hover .ondas i { transform: none; transition: transform var(--onda) calc(var(--orden) * var(--entre-ondas)); }
   .boton-blanco.con-ondas:hover:not(:active) { background: var(--blanco); }
-  .boton-rojo.con-ondas:hover:not(:active), .bajado .contacto.con-ondas:hover:not(:active) { background: var(--rojo); }
-  .menu:not(.bajado) .contacto.con-ondas:hover:not(:active) { background: none; }
+  .boton-rojo.con-ondas:hover:not(:active) { background: var(--rojo); }
   /* en el blanco, la primera onda va más ligera y el texto cambia a su paso: así se lee siempre */
-  .boton-blanco.con-ondas:hover { transition-delay: 0s, 0s, .14s, 0s; }
+  .boton-blanco.con-ondas:hover { transition-delay: 0s, 0s, .14s; }
   .boton-blanco.con-ondas:hover .ondas i:first-child { transition-duration: .8s; }
 
   /* opciones sin elegir y dudas cerradas: el mismo azul claro */
@@ -277,8 +273,7 @@ fieldset .tres { margin-top: 12px; }
 
 /* al pulsar: igual que al pasar por encima, también con el dedo */
 .boton-blanco:active,
-.boton-rojo:active,
-.contacto:active { background: var(--rojo-oscuro); color: var(--blanco); border-color: var(--rojo-oscuro); }
+.boton-rojo:active { background: var(--rojo-oscuro); color: var(--blanco); }
 
 /* ---------- parada del scroll en cada sección ---------- */
 .portada, .cursos, .nivel, .cambridge, .dudas, .aula, .profes { scroll-snap-align: start; }
