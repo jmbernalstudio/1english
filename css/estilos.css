@@ -29,7 +29,7 @@
   --mueve: cubic-bezier(.77, 0, .175, 1);
   --relleno: .25s ease;      /* fundido al pasar por encima */
   --onda: 1.7s cubic-bezier(.33, 1, .68, 1);   /* lo que tarda cada onda */
-  --entre-ondas: .27s;
+  --entre-ondas: .54s;        /* tres ondas: 2,8 s en total */
 }
 
 /* ---------- base ---------- */
@@ -61,7 +61,7 @@ strong { font-weight: 700; }
 .boton:active { transform: scale(.97); }
 .boton svg { flex: none; }
 
-/* ondas de voz: cinco círculos que salen del borde. Los añade js/web.js.
+/* ondas de voz: tres círculos que salen del borde. Los añade js/web.js.
    Alternan los dos rojos y acaban en el oscuro. */
 .boton { position: relative; overflow: hidden; isolation: isolate; }
 .ondas { position: absolute; inset: 0; z-index: -1; pointer-events: none; }

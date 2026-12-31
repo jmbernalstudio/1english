@@ -198,7 +198,7 @@ if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
     const ondas = document.createElement('span');
     ondas.className = 'ondas';
     ondas.setAttribute('aria-hidden', 'true');
-    for (let i = 0; i < 5; i++) {
+    for (let i = 0; i < 3; i++) {
       const onda = document.createElement('i');
       onda.style.setProperty('--orden', i);
       ondas.append(onda);
