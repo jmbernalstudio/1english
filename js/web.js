@@ -179,13 +179,22 @@ const ancha = matchMedia('(min-width: 1200px)'); // ordenador; por debajo, table
 /* ---------- dudas: solo una abierta a la vez ---------- */
 {
   const dudas = $$('button.duda');
+  let seguimiento = 0;
+  // si se mueve la página con el dedo, deja de sujetarla
+  addEventListener('touchmove', () => cancelAnimationFrame(seguimiento), { passive: true });
   const abierta = (d) => d.getAttribute('aria-expanded') === 'true';
   dudas.forEach((d) => d.addEventListener('click', () => {
     const abrir = ancha.matches || !abierta(d); // en móvil y tableta, tocar la abierta la cierra
     const antes = d.getBoundingClientRect().top;
     dudas.forEach((x) => x.setAttribute('aria-expanded', x === d && abrir));
-    // si se cierra una de encima, la que se ha tocado se queda donde estaba
-    scrollBy({ top: d.getBoundingClientRect().top - antes, behavior: 'instant' });
+    // si se cierra una de encima, la que se ha tocado se queda donde estaba, también mientras se anima
+    const inicio = performance.now();
+    const sujeta = () => {
+      scrollBy({ top: d.getBoundingClientRect().top - antes, behavior: 'instant' });
+      if (performance.now() - inicio < 450) seguimiento = requestAnimationFrame(sujeta);
+    };
+    cancelAnimationFrame(seguimiento);
+    if (!ancha.matches) sujeta();
   }));
 }
 
