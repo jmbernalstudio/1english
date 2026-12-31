@@ -243,7 +243,7 @@ if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
   });
 }
 
-/* ---------- icono de la pestaña: el «1» se monta y se desmonta, en rojo y en azul ----------
+/* ---------- icono de la pestaña: el «1» se monta y se desmonta, una vez en rojo y otra en azul ----------
    Los navegadores no reproducen un GIF aquí, así que se dibuja cada paso y se cambia el icono.
    Safari suele dejar fijo el de siempre. Con la pestaña de fondo, para y vuelve al fijo. */
 if (!quieto) {
@@ -252,7 +252,9 @@ if (!quieto) {
   const lienzo = document.createElement('canvas');
   lienzo.width = lienzo.height = 32;
   const c = lienzo.getContext('2d');
-  const COLORES = ['#D62A4A', '#2C449B'];
+  // con el navegador en oscuro, los mismos colores más claros para que se vean
+  const oscuro = matchMedia('(prefers-color-scheme: dark)');
+  const colores = () => (oscuro.matches ? ['#F0566F', '#93A5E0'] : ['#D62A4A', '#2C449B']);
   const VUELTA = 4000;
   const frena = (x) => 1 - (1 - x) ** 3;
   const entre = (t, a, b) => Math.min(1, Math.max(0, (t - a) / (b - a)));
@@ -261,22 +263,21 @@ if (!quieto) {
     const entra = (a, b) => 1 - frena(entre(t, a, b));
     const sale = (a, b) => entre(t, a, b) ** 3;
     c.setTransform(1, 0, 0, 1, 0, 0);
+    c.clearRect(0, 0, 32, 32);
     c.fillStyle = color;
-    c.fillRect(0, 0, 32, 32);
-    c.fillStyle = '#FFFFFF';
     // arco: gira
     c.save();
-    c.translate(9, 6 - 8 * entra(0, 600) - 8 * sale(3300, 3700));
+    c.translate(5, 1 - 4 * entra(0, 600) - 4 * sale(3300, 3700));
     c.rotate(-Math.PI * entra(0, 600) + Math.PI * sale(3300, 3700));
     c.beginPath();
-    c.arc(0, 0, 9, 0, Math.PI / 2);
-    c.arc(0, 0, 5, Math.PI / 2, 0, true);
+    c.arc(0, 0, 14, 0, Math.PI / 2);
+    c.arc(0, 0, 8, Math.PI / 2, 0, true);
     c.fill();
     c.restore();
     // palo: cae
-    c.fillRect(14, 15 - 24 * entra(250, 750) + 24 * sale(3400, 3800), 4, 7);
+    c.fillRect(13, 15 - 28 * entra(250, 750) + 28 * sale(3400, 3800), 6, 10);
     // base: cruza de izquierda a derecha
-    c.fillRect(9 - 24 * entra(500, 1000) + 24 * sale(3500, 3900), 22, 14, 4);
+    c.fillRect(5 - 30 * entra(500, 1000) + 30 * sale(3500, 3900), 25, 22, 6);
     icono.href = lienzo.toDataURL();
   };
 
@@ -284,7 +285,7 @@ if (!quieto) {
   const paso = () => {
     const t = performance.now() - inicio;
     const en = t % VUELTA;
-    dibuja(en, COLORES[Math.floor(t / VUELTA) % 2]);
+    dibuja(en, colores()[Math.floor(t / VUELTA) % 2]);
     // montado no hace falta redibujar: espera hasta que toque salir
     reloj = setTimeout(paso, en > 1050 && en < 3250 ? 3300 - en : 80);
   };
@@ -295,5 +296,8 @@ if (!quieto) {
     paso();
   };
   document.addEventListener('visibilitychange', cambia);
-  addEventListener('load', cambia);
+  addEventListener('load', () => {
+    $$('link[rel="icon"]').forEach((l) => { if (l !== icono) l.remove(); }); // con varios, el navegador elige otro y no se mueve
+    cambia();
+  });
 }
