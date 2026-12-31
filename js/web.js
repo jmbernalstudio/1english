@@ -332,56 +332,67 @@ if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
   });
 }
 
-/* ---------- icono de la pestaña: el «1» se monta y se desmonta, una vez en rojo y otra en azul ----------
+/* ---------- icono de la pestaña: se monta el «1» en rojo y, a partir de él, la torre ----------
    Los navegadores no reproducen un GIF aquí, así que se dibuja cada paso y se cambia el icono.
-   Safari suele dejar fijo el de siempre. Con la pestaña de fondo, para y vuelve al fijo. */
+   Safari suele dejar fijo el de siempre. Con la pestaña de fondo, se queda la torre entera. */
 if (!quieto) {
   const icono = $('#icono');
-  const fijo = icono.href;
   const lienzo = document.createElement('canvas');
   lienzo.width = lienzo.height = 32;
   const c = lienzo.getContext('2d');
   // con el navegador en oscuro, los mismos colores más claros para que se vean
   const oscuro = matchMedia('(prefers-color-scheme: dark)');
   const colores = () => (oscuro.matches ? ['#F0566F', '#93A5E0'] : ['#D62A4A', '#2C449B']);
-  const VUELTA = 4000;
-  const frena = (x) => 1 - (1 - x) ** 3;
+  const VUELTA = 7000, ENTERA = 2100, SALE = 6000;
+  const G = Math.PI / 2;
   const entre = (t, a, b) => Math.min(1, Math.max(0, (t - a) / (b - a)));
 
-  const dibuja = (t, color) => {
-    const entra = (a, b) => 1 - frena(entre(t, a, b));
-    const sale = (a, b) => entre(t, a, b) ** 3;
-    c.setTransform(1, 0, 0, 1, 0, 0);
+  const dibuja = (t) => {
+    const [rojo, azul] = colores();
+    // lo que le falta a cada pieza para estar en su sitio: 1 fuera, 0 colocada
+    const falta = (a, b, x, y) => (1 - entre(t, a, b)) ** 3 + entre(t, x, y) ** 3;
+    const anillo = (desde, hasta) => {
+      c.beginPath();
+      c.arc(16, 19, 6, desde, hasta);
+      c.arc(16, 19, 3, hasta, desde, true);
+      c.fill();
+    };
     c.clearRect(0, 0, 32, 32);
-    c.fillStyle = color;
-    // arco: gira
-    c.save();
-    c.translate(5, 1 - 4 * entra(0, 600) - 4 * sale(3300, 3700));
-    c.rotate(-Math.PI * entra(0, 600) + Math.PI * sale(3300, 3700));
+
+    // la torre, en azul
+    c.fillStyle = azul;
+    const vuelta = 3 * G * (1 - falta(1000, 1600, 6200, 6500));
+    if (vuelta > 0.02) anillo(G, G + vuelta);
+    c.fillRect(6 - 18 * falta(800, 1200, 6250, 6550), 29, 10, 3);
+    c.fillRect(10, 25 + 8 * falta(1000, 1300, 6200, 6450), 3, 4);
+    c.fillRect(10, 10 - 14 * falta(1450, 1800, 6100, 6400), 12, 2);
+    const techo = -14 * falta(1650, ENTERA, SALE, 6300);
     c.beginPath();
-    c.arc(0, 0, 14, 0, Math.PI / 2);
-    c.arc(0, 0, 8, Math.PI / 2, 0, true);
+    c.moveTo(16, techo);
+    c.lineTo(22, 9 + techo);
+    c.lineTo(10, 9 + techo);
     c.fill();
-    c.restore();
-    // palo: cae
-    c.fillRect(13, 15 - 28 * entra(250, 750) + 28 * sale(3400, 3800), 6, 10);
-    // base: cruza de izquierda a derecha
-    c.fillRect(5 - 30 * entra(500, 1000) + 30 * sale(3500, 3900), 25, 22, 6);
+
+    // el «1», en rojo: el arco gira, el palo cae y la base entra
+    c.fillStyle = rojo;
+    const arco = 1 - falta(0, 450, 6450, 6750);
+    if (arco > 0.02) anillo(0, G * arco);
+    c.fillRect(19, 25 - 30 * falta(200, 600, 6500, 6800), 3, 4);
+    c.fillRect(16 + 18 * falta(400, 800, 6550, 6850), 29, 10, 3);
     icono.href = lienzo.toDataURL();
   };
 
   let inicio = 0, reloj = 0;
   const paso = () => {
-    const t = performance.now() - inicio;
-    const en = t % VUELTA;
-    dibuja(en, colores()[Math.floor(t / VUELTA) % 2]);
-    // montado no hace falta redibujar: espera hasta que toque salir
-    reloj = setTimeout(paso, en > 1050 && en < 3250 ? 3300 - en : 80);
+    const t = (performance.now() - inicio) % VUELTA;
+    dibuja(t);
+    // entera no hace falta redibujar: espera hasta que toque salir
+    reloj = setTimeout(paso, t > ENTERA && t < SALE - 80 ? SALE - t : 80);
   };
   const cambia = () => {
     clearTimeout(reloj);
-    if (document.hidden) { icono.href = fijo; return; }
-    inicio = performance.now() - 1100; // empieza ya montado
+    if (document.hidden) { dibuja(ENTERA); return; }
+    inicio = performance.now() - ENTERA - 50; // empieza ya montada
     paso();
   };
   document.addEventListener('visibilitychange', cambia);
