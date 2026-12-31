@@ -192,6 +192,11 @@ tr.pulsa:focus-visible { outline-offset: -2px; }
 .tarjeta > header > .flecha { padding: 0; width: var(--alto); } .boton.borde[disabled] { opacity: .5; background: var(--blanco); }
 .cambio:not([hidden]) { display: block; color: var(--amarillo-texto); font-size: 14px; line-height: 16px; font-weight: 500; }
 #envio .boton { flex: none; margin: 0; } #envio > .marcas:last-child { flex-wrap: nowrap; }
+/* pagos, un mes cada vez */
+.barra-cobros { padding: 12px 20px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; border-bottom: 1px solid var(--linea); }
+.cuotas { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.cuotas li { padding: 12px 20px; display: grid; justify-items: start; gap: 4px; }
+.correo { overflow-wrap: anywhere; }
 /* calendario */
 .mes { table-layout: fixed; }
 .mes :is(th, td):is(:first-child, :last-child, *) { height: 48px; padding: 0; text-align: center; border: 1px solid var(--linea); }
@@ -268,6 +273,8 @@ tr.pulsa:focus-visible { outline-offset: -2px; }
   .filtros .seg { width: 100%; } .filtros .opcion { padding: 0 4px; } .filtros .campo { max-width: none; flex-basis: 100%; }
   .seg.apilada { display: grid; } .seg.apilada .opcion { margin: -1px 0 0; }
   #envio > .marcas:last-child { width: 100%; } #envio .marcas .boton { width: auto; flex: 1; }
+  .barra-cobros { padding-inline: 16px; } .cuotas { grid-template-columns: 1fr 1fr; } .cuotas li { padding: 8px 16px; }
+  .cobros > li { display: block; } .cobros .seg { margin-top: 8px; } .cobros .opcion { min-width: 0; padding: 0 6px; flex: 1 1 auto; } .cobros .opcion .ie { display: none; }
   .grupos { grid-template-columns: 1fr; gap: 12px; } .grupo { padding: 14px 16px; } .tramos + .tramos { margin-top: 24px; }
   .pestana { flex: 1; padding: 0 4px; }
   .mes.listas td, .listas button { height: 56px; } .mes.listas td { padding: 6px 0; text-align: center; }
@@ -316,7 +323,7 @@ tr.pulsa:focus-visible { outline-offset: -2px; }
   nav button { font-size: 12px; }
   .maqueta .ver { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   .prieta .opcion { padding: 0 7px; font-size: 14px; }
-  .partes .ancha { display: none; }
+  .partes .ancha { display: none; } .cobros .opcion { font-size: 14px; }
   .llena .opcion { min-width: 0; padding: 0 6px; }
 }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }

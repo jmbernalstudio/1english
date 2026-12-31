@@ -23,11 +23,18 @@ const MAXIMO = 14; // alumnos por clase
 const TRAMOS = ['Para examen', 'Sin examen', 'Niños'];
 const sinNotas = (g) => g.startsWith('K'); // los K no hacen exámenes; desde J1, sí
 const conNivel = (g) => (GRUPOS[g].nivel ? `${g}, ${GRUPOS[g].nivel}` : g);
+// cuotas: de octubre a mayo, o en tres veces (octubre, enero y abril). Los cobros los apunta secretaría
+const LETRAS = 'TRWAGMYFPDXBNJZSQVHLCKE';
+const CUOTAS = ['Octubre', 'Noviembre', 'Diciembre', 'Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo'];
+const ESTE_MES = 3;
+const cobra = (x, m) => m >= x.desde && (x.plan === 'mes' || m % 3 === 0);
+const importe = (g, plan) => (g.startsWith('K') ? [45, 110] : GRUPOS[g].nivel === 'C1' ? [65, 160] : [60, 150])[plan === 'mes' ? 0 : 1];
+const debe = (x) => CUOTAS.map((_, m) => m).filter((m) => m <= ESTE_MES && cobra(x, m) && !x.pagos[m]);
 const inicial = () => {
   const a = {};
   const mete = (grupo, l) => l.forEach(([nombre, notas]) => {
     const id = nombre.toLowerCase().replace(/[^a-z]/g, '');
-    a[id] = { id, nombre, grupo, correo: `familia.${id}@ejemplo.es`, tutor: `${['Rosa', 'Antonio', 'Pilar', 'Manuel', 'Isabel', 'José'][nombre.length % 6]} ${nombre.split(' ')[1]}`, notas: { 1: notas || [], 2: [] }, faltas: [], comentario: null, titular: 'familia' };
+    a[id] = { id, nombre, grupo, correo: `familia.${nombre.toLowerCase().normalize('NFD').replace(/[^a-z]/g, '')}@ejemplo.es`, tutor: `${['Rosa', 'Antonio', 'Pilar', 'Manuel', 'Isabel', 'José'][nombre.length % 6]} ${nombre.split(' ')[1]}`, notas: { 1: notas || [], 2: [] }, faltas: [], comentario: null, titular: 'familia' };
   });
   mete('J6A', [['Lucía Romero', [27, 64, 11, 15, 16]], ['Pablo Vega', [30, 75, 15, 17, 14]], ['Inés Soto', [22, 58, 13, 12, 11]], ['Mateo Gil', [18, 49, 10, 13, 15]], ['Carla Ríos', [33, 81, 17, 18, 18]], ['Álvaro Peña', [25, 60, 14, 11, 13]], ['Nerea Cano', [29, 70, 16, 16, 17]], ['Diego Lara', [21, 55, 9, 14, 12]]]);
   mete('J5B', [['Daniel Rubio', [26, 66, 14, 15, 16]], ['Sara Campos', [31, 72, 16, 17, 15]], ['Iván Prieto', [19, 51, null, 12, 13]], ['Laura Moya', [24, 63, null, 14, null]], ['Adrián Sanz', []], ['Celia Bravo', []]]);
@@ -61,6 +68,12 @@ const inicial = () => {
   });
   // lo que ya se ha enviado a las familias: una copia, aparte del borrador del profesor
   Object.values(a).forEach((x) => { x.enviada = x.notas[1].length && x.grupo !== 'J5B' && x.grupo !== 'A4' ? [...x.notas[1]] : []; });
+  Object.values(a).forEach((x, i) => {
+    const d = 99999000 + i;
+    Object.assign(x, { dni: `${d}${LETRAS[d % 23]}`, telefono: `600 000 ${String(100 + i)}`, plan: i % 4 === 1 ? 'tres' : 'mes', desde: 0, pagos: {} });
+    [0, 1, 2, 3].forEach((m) => { if (cobra(x, m) && !(m === 3 && i % 6 === 2) && !(m === 2 && i % 31 === 8)) x.pagos[m] = { como: ['Tarjeta', 'Efectivo', 'Transferencia'][(i + m) % 3], dia: `${m === 3 ? 8 + (i % 5) : 2 + (i % 9)} de ${CUOTAS[m].toLowerCase()}` }; });
+  });
+  Object.assign(id('Hugo'), { dni: id('Lucía').dni, telefono: id('Lucía').telefono });
   return {
     papel: '', vista: '', cuenta: 'ana.romero@ejemplo.es', hijo: id('Lucía').id, tri: 1, grupo: 'J6A', fila: 0, buscar: '', ficha: '',
     alumnos: a,
@@ -71,7 +84,7 @@ const inicial = () => {
 };
 const CITAS = ['Martes 19, a las 16:00', 'Jueves 21, a las 16:00', 'Jueves 21, a las 20:00'];
 
-const LLAVE = '1english-maqueta-10';
+const LLAVE = '1english-maqueta-12';
 let S = inicial();
 try { const g = JSON.parse(sessionStorage.getItem(LLAVE)); if (g) { S = g; Object.keys(GRUPOS).forEach((k) => delete GRUPOS[k]); Object.assign(GRUPOS, S.grupos); } } catch { /* sin memoria del navegador también funciona */ }
 const guarda = () => { try { sessionStorage.setItem(LLAVE, JSON.stringify({ ...S, grupos: GRUPOS })); } catch { /* nada */ } };
@@ -267,8 +280,8 @@ V.grupos = () => {
   return cab('Grupos', `${HOY}. ${admin() ? 'Hay' : 'Tienes'} ${hoy} ${hoy === 1 ? 'clase' : 'clases'} hoy`, admin() ? seg('Profesor', [['', 'Todos'], ['Theo', 'Theo'], ['Chris', 'Chris']].map(([p, t]) => op(`deProfe:${p}`, t, (S.deProfe || '') === p))) + btn('altaGrupo', S.altaGrupo ? 'Cerrar' : 'Añadir grupo', `boton ${S.altaGrupo ? 'borde' : ''}`) : '')
     + (S.altaGrupo && admin() ? tarjeta('Grupo nuevo', campoGrupo(true)) : '')
     + TRAMOS.map((t) => { const q = l.filter((g) => GRUPOS[g].tramo === t); return q.length ? `<section class="tramos"><h2>${t}<span class="gris">${q.length} ${q.length === 1 ? 'grupo' : 'grupos'}</span></h2><ul class="grupos">${q.map((k) => {
-      const g = GRUPOS[k], n = delGrupo(k).length, f = !admin() && faltanNotas(k), p = !admin() && sinPasar(k);
-      return `<li><button type="button" class="grupo" data-hace="verGrupo:${k}"><span class="nombre">${k}${g.nivel ? `<span class="gris">${g.nivel}</span>` : ''}</span><span class="cuando">${g.dias}, ${g.hora}<br>${admin() ? `${g.profe}, ` : ''}${n} alumnos</span><span class="marcas">${g.hoy ? (!admin() && hecha(k, AHORA) ? marca('Lista de hoy pasada', 'bien') : marca(`Hoy, ${g.hora}`)) : ''}${p ? marca(p === 1 ? 'Una lista sin pasar' : `${p} listas sin pasar`, 'ojo') : ''}${f ? marca(`Faltan notas de ${f}`, 'ojo', E.reloj) : !admin() && listas(k).length ? marca('Notas sin enviar', 'ojo') : ''}</span>${chev(1)}</button></li>`;
+      const g = GRUPOS[k], n = delGrupo(k).length, f = !admin() && faltanNotas(k), p = !admin() && sinPasar(k), d = admin() && delGrupo(k).filter((x) => debe(x).length).length;
+      return `<li><button type="button" class="grupo" data-hace="verGrupo:${k}"><span class="nombre">${k}${g.nivel ? `<span class="gris">${g.nivel}</span>` : ''}</span><span class="cuando">${g.dias}, ${g.hora}<br>${admin() ? `${g.profe}, ` : ''}${n} alumnos</span><span class="marcas">${g.hoy ? (!admin() && hecha(k, AHORA) ? marca('Lista de hoy pasada', 'bien') : marca(`Hoy, ${g.hora}`)) : ''}${d ? marca(d === 1 ? '1 pago pendiente' : `${d} pagos pendientes`, 'ojo', E.reloj) : ''}${p ? marca(p === 1 ? 'Una lista sin pasar' : `${p} listas sin pasar`, 'ojo') : ''}${f ? marca(`Faltan notas de ${f}`, 'ojo', E.reloj) : !admin() && listas(k).length ? marca('Notas sin enviar', 'ojo') : ''}</span>${chev(1)}</button></li>`;
     }).join('')}</ul></section>` : ''; }).join('');
 };
 const mes = (g) => {
@@ -289,7 +302,22 @@ const mes = (g) => {
     <p class="cuerpo leyenda"><span><i class="ahora"></i>Hoy</span><span><i class="bien"></i>Lista pasada</span><span><i class="ojo"></i>Sin pasar</span><span><i class="clase"></i>Próximas clases</span></p></section>`;
 };
 const PARTE = {
-  alumnos: (k) => {
+  alumnos: (k) => (admin() ? PARTE.fichas(k) : PARTE.clase(k)),
+  fichas: (k) => {
+    const l = delGrupo(k).sort((a, b) => a.nombre.localeCompare(b.nombre, 'es'));
+    return tarjeta(`${l.length} de ${MAXIMO} alumnos`, `<div class="tabla ficha"><table><thead><tr><th>Alumno</th><th>Padre o madre</th><th>DNI</th><th>Teléfono</th><th>Correo</th></tr></thead><tbody>${l.map((x) => `<tr class="pulsa" data-hace="ficha:${x.id}" tabindex="0"><th scope="row">${esc(x.nombre)}</th><td>${suya(x) ? '<span class="gris">Mayor de edad</span>' : esc(x.tutor)}</td><td>${esc(x.dni)}</td><td>${esc(x.telefono)}</td><td class="correo">${esc(x.correo)}</td><td class="resumido">${suya(x) ? 'Mayor de edad' : esc(x.tutor)}. ${esc(x.telefono)}</td></tr>`).join('') || '<tr><td colspan="5">Todavía no hay alumnos.</td></tr>'}</tbody></table></div>`);
+  },
+  pagos: (k) => {
+    const m = S.mesPago, t = delGrupo(k).sort((a, b) => a.nombre.localeCompare(b.nombre, 'es')), toca = t.filter((x) => cobra(x, m)), si = toca.filter((x) => x.pagos[m]).length;
+    const l = S.soloDeben ? toca.filter((x) => !x.pagos[m]) : t;
+    return `<section class="tarjeta"><header>${btn('mesPago:-1', chev(-1), 'boton borde flecha', `aria-label="Mes anterior" ${m ? '' : 'disabled'}`)}<h2 aria-live="polite">${CUOTAS[m]}</h2>${btn('mesPago:1', chev(1), 'boton borde flecha', `aria-label="Mes siguiente" ${m < 7 ? '' : 'disabled'}`)}</header>
+      <div class="barra-cobros"><div class="marcas">${marca(si === 1 ? '1 pagado' : `${si} pagados`, 'bien')}${toca.length - si ? marca(`${toca.length - si} ${m > ESTE_MES ? 'por cobrar' : toca.length - si === 1 ? 'pendiente' : 'pendientes'}`, m > ESTE_MES ? 'info' : 'ojo', E.reloj) : ''}</div>${op('soloDeben', 'Solo pendientes', S.soloDeben)}</div>
+      <ul class="lista cobros">${l.map((x) => {
+        const p = x.pagos[m];
+        return `<li><div><strong>${esc(x.nombre)}</strong><p class="gris">${!cobra(x, m) ? (m < x.desde ? `Entró en ${CUOTAS[x.desde].toLowerCase()}` : 'Paga en 3 veces, este mes no le toca') : `${importe(x.grupo, x.plan)} €${x.plan === 'tres' ? ', en 3 pagos' : ''}${p ? `. Pagado el ${p.dia}` : ''}`}</p></div>${cobra(x, m) ? seg(`Pago de ${esc(x.nombre)}`, ['Tarjeta', 'Efectivo', 'Transferencia'].map((q) => op(`paga:${x.id}:${q}`, (p?.como === q ? E.bien : '') + q, p?.como === q, 'bien')), 'llena') : ''}</li>`;
+      }).join('') || '<li>No queda nadie por pagar.</li>'}</ul></section><p class="gris ayuda">Pulsa cómo ha pagado y queda apuntado. Si te equivocas, vuelve a pulsar y se quita.</p>`;
+  },
+  clase: (k) => {
     const t = delGrupo(k), l = t.filter((x) => !S.soloFlojos || aReforzar(x)).sort((a, b) => a.nombre.localeCompare(b.nombre, 'es')), hay = t.some(aReforzar);
     return tarjeta(`${t.length} alumnos`, `<div class="tabla ficha"><table><thead><tr><th>Alumno</th><th class="n">Faltas y retrasos</th><th class="n">Total</th></tr></thead><tbody>${l.map((x) => `<tr class="pulsa" data-hace="ficha:${x.id}" tabindex="0"><th scope="row">${esc(x.nombre)}</th><td class="n">${nFaltas(x)}</td><td class="resumido">${cuantas(x)}</td>${celdaTotal(x)}</tr>`).join('') || '<tr><td colspan="3">Todavía no hay alumnos.</td></tr>'}</tbody></table></div>`, !admin() && (hay || S.soloFlojos) ? op('soloFlojos', 'Solo a reforzar', S.soloFlojos) : '');
   },
@@ -308,7 +336,7 @@ const PARTE = {
   datos: (k) => tarjeta('Profesor y horario', campoGrupo(false, k)),
 };
 V.grupo = () => {
-  const k = S.grupo, g = GRUPOS[k], tabs = admin() ? [['alumnos', 'Alumnos'], ['datos', 'Horario']] : [['alumnos', 'Alumnos'], ['lista', 'Lista'], ...(sinNotas(k) ? [] : [['notas', 'Notas']])];
+  const k = S.grupo, g = GRUPOS[k], tabs = admin() ? [['alumnos', 'Alumnos'], ['pagos', 'Pagos'], ['datos', 'Horario']] : [['alumnos', 'Alumnos'], ['lista', 'Lista'], ...(sinNotas(k) ? [] : [['notas', 'Notas']])];
   if (!tabs.some(([t]) => t === S.parte)) S.parte = 'alumnos';
   return vuelve('grupos') + cab(k, `${g.nivel ? `Nivel ${g.nivel}${g.tramo === 'Para examen' ? ', para examen' : ''}. ` : ''}${g.dias}, de ${g.hora} a ${g.fin}${admin() ? `, con ${g.profe}` : ''}`, !admin() && g.hoy && !hecha(k, AHORA) ? btn(`dia:${AHORA}`, 'Pasar lista de hoy') : '')
     + `<div class="pestanas" role="group" aria-label="${k}">${tabs.map(([t, n]) => btn(`parte:${t}`, n, 'pestana', `aria-pressed="${S.parte === t}"`)).join('')}</div>` + PARTE[S.parte](k);
@@ -322,9 +350,10 @@ V.lista = () => {
 V.ficha = () => {
   const x = S.alumnos[S.ficha], n = admin() ? x.enviada : x.notas[1], g = GRUPOS[x.grupo];
   return vuelve(S.vuelta || 'grupo') + cab(esc(x.nombre), `${x.grupo}, con ${g.profe}. ${g.dias}, de ${g.hora} a ${g.fin}`) + `<div class="rejilla"><div class="c8">
+    ${admin() ? tarjeta('Pagos', `<ul class="cuotas">${CUOTAS.map((q, m) => { const p = x.pagos[m]; return cobra(x, m) ? `<li><span>${q}</span>${p ? marca(p.como, 'bien') : m <= ESTE_MES ? marca('Pendiente', 'ojo', E.reloj) : '<span class="gris">Por cobrar</span>'}</li>` : ''; }).join('')}</ul>`, btn(`verGrupo:${x.grupo}:pagos`, `${importe(x.grupo, x.plan)} € ${x.plan === 'mes' ? 'al mes' : 'cada pago'}`, 'enlace')) : ''}
     ${tarjeta('Primer trimestre', completa(n) ? partes(n) : vacio(sinNotas(x.grupo) ? 'Los pequeños no tienen notas.' : admin() ? 'El profesor todavía no las ha enviado.' : 'Todavía no están completas.'), admin() || sinNotas(x.grupo) ? '' : btn(`verGrupo:${x.grupo}:notas`, 'Cambiar notas', 'enlace'))}
     ${admin() ? comentario(x) : tarjeta(`Comentario para ${contacto(x)}`, `<form class="cuerpo" data-envia="comenta:${x.id}"><label class="campo"><span class="oculto">Comentario</span><textarea name="texto" required>${x.comentario ? esc(x.comentario.texto) : ''}</textarea></label><div class="pie-form"><button class="boton">Enviar el comentario</button></div></form>`, x.comentario ? `<span>${esc(x.comentario.quien)}, ${x.comentario.cuando}</span>` : '')}
-    </div><div class="c4">${admin() ? tarjeta('Datos', `<form class="cuerpo" data-envia="datos:${x.id}"><label class="campo">Nombre y apellido<input name="nombre" value="${esc(x.nombre)}" required autocomplete="off"></label>${acceso(x)}<label class="campo">Grupo<select class="elige" name="grupo">${opciones(Object.keys(GRUPOS), x.grupo)}</select></label><div class="pie-form"><button class="boton">Guardar</button>${S.baja === x.id ? '' : btn(`baja:${x.id}`, 'Dar de baja', 'enlace')}</div></form>${S.baja === x.id ? `<div class="barra-fin"><p>¿Seguro? Se borran sus notas y sus faltas.</p>${btn(`bajaSi:${x.id}`, 'Sí, dar de baja', 'boton peligro')}${btn('baja:', 'No', 'boton borde')}</div>` : ''}`) : ''}${faltasDe(x)}${admin() ? '' : '<p class="gris">Para cambiar sus datos o su grupo, habla con secretaría.</p>'}</div></div>`;
+    </div><div class="c4">${admin() ? tarjeta('Datos', `<form class="cuerpo" data-envia="datos:${x.id}"><label class="campo">Nombre completo del alumno<input name="nombre" value="${esc(x.nombre)}" required autocomplete="off"></label>${acceso(x)}<label class="campo">Grupo<select class="elige" name="grupo">${opciones(Object.keys(GRUPOS), x.grupo)}</select></label>${campoPlan(x)}<div class="pie-form"><button class="boton">Guardar</button>${S.baja === x.id ? '' : btn(`baja:${x.id}`, 'Dar de baja', 'enlace')}</div></form>${S.baja === x.id ? `<div class="barra-fin"><p>¿Seguro? Se borran sus notas y sus faltas.</p>${btn(`bajaSi:${x.id}`, 'Sí, dar de baja', 'boton peligro')}${btn('baja:', 'No', 'boton borde')}</div>` : ''}`) : ''}${faltasDe(x)}${admin() ? '' : '<p class="gris">Para cambiar sus datos o su grupo, habla con secretaría.</p>'}</div></div>`;
 };
 const medias = () => PARTES.map((_, k) => { const v = delGrupo(S.grupo).map((x) => x.notas[1][k]).filter(Number.isFinite); return v.length ? `${Math.round(v.reduce((s, q) => s + pct(q, k), 0) / v.length)} %` : ''; });
 // se guarda solo mientras escribes; a las familias les llega cuando se envía
@@ -351,11 +380,18 @@ V.mensajes = () => {
 };
 
 /* ---------- secretaría ---------- */
-// quién entra y con qué correo; el aviso de debajo dice si ese correo ya tiene cuenta
-const acceso = (x) => `<label class="campo">¿Quién va a entrar?<select class="elige" name="titular">${opcion('familia', !x || !suya(x), 'Su padre, madre o tutor')}${opcion('alumno', x && suya(x), 'El alumno, es mayor de edad')}</select></label>
-  <label class="campo">Correo para entrar<input name="correo" type="email" value="${x ? esc(x.correo) : ''}" data-de="${x ? x.id : ''}" required autocomplete="off"></label>
-  <label class="campo" ${x && suya(x) ? 'hidden' : ''}>Nombre del padre, madre o tutor<input name="tutor" value="${x ? esc(x.tutor) : ''}" required autocomplete="off" ${x && suya(x) ? 'disabled' : ''}></label>
-  <p class="cuenta-de" aria-live="polite">${cuentaDe(x ? x.correo : '', x?.id, x && suya(x))}</p>`;
+// quién entra, con qué correo y a nombre de quién va la factura; el aviso dice si ese correo ya tiene cuenta
+const acceso = (x) => {
+  const ad = x && suya(x), v = (k) => `value="${x ? esc(x[k]) : ''}"`;
+  return `<label class="campo">¿Es mayor de edad?<select class="elige" name="titular">${opcion('familia', !ad, 'No, entra su padre o madre')}${opcion('alumno', ad, 'Sí, entra el alumno')}</select></label>
+  <label class="campo">Correo<input name="correo" type="email" ${v('correo')} data-de="${x ? x.id : ''}" required autocomplete="off"></label>
+  <p class="cuenta-de" aria-live="polite">${cuentaDe(x ? x.correo : '', x?.id, ad)}</p>
+  <label class="campo" ${ad ? 'hidden' : ''}>Nombre completo del padre o madre<input name="tutor" ${v('tutor')} required autocomplete="off" ${ad ? 'disabled' : ''}></label>
+  <label class="campo"><span class="de-quien">${ad ? 'DNI del alumno' : 'DNI del padre o madre'}</span><input name="dni" ${v('dni')} required autocomplete="off" maxlength="9"></label>
+  <label class="campo">Teléfono<input name="telefono" type="tel" ${v('telefono')} required autocomplete="off"></label>`;
+};
+const campoPlan = (x) => `<label class="campo">Forma de pago<select class="elige" name="plan">${opcion('mes', !x || x.plan === 'mes', 'Al mes')}${opcion('tres', x && x.plan === 'tres', 'En 3 pagos')}</select></label>`;
+const dniMal = (t) => { const m = t.toUpperCase().replace(/[\s-]/g, '').match(/^([XYZ]?)(\d{7,8})([A-Z])$/); return !m || m[1].length + m[2].length !== 8 || LETRAS[Number((m[1] ? 'XYZ'.indexOf(m[1]) : '') + m[2]) % 23] !== m[3]; };
 const otros = (correo, id) => deCuenta(correo.trim().toLowerCase()).filter((q) => q.id !== id);
 const cuentaDe = (correo, id, adulto) => {
   const l = otros(correo, id);
@@ -367,8 +403,9 @@ const cuentaDe = (correo, id, adulto) => {
 const ocupado = (d, id) => {
   const l = otros(d.correo, id);
   if (l.length && (d.titular === 'alumno' || suya(l[0]))) { di('Ese correo ya lo usa otra persona.', true); return true; }
-  Object.assign(d, { correo: d.correo.toLowerCase(), tutor: d.titular === 'alumno' ? '' : d.tutor });
-  l.forEach((q) => { q.tutor = d.tutor; });
+  if (dniMal(d.dni)) { di('Revisa el DNI: la letra no cuadra con el número.', true); return true; }
+  Object.assign(d, { correo: d.correo.toLowerCase(), tutor: d.titular === 'alumno' ? '' : d.tutor, dni: d.dni.toUpperCase().replace(/[\s-]/g, '') });
+  l.forEach((q) => Object.assign(q, { tutor: d.tutor, dni: d.dni, telefono: d.telefono }));
   return false;
 };
 const campoGrupo = (nuevo, k) => {
@@ -377,16 +414,17 @@ const campoGrupo = (nuevo, k) => {
   return `<form class="cuerpo filtros" data-envia="${nuevo ? 'creaGrupo' : `cambiaGrupo:${k}`}">${nuevo ? `<label class="campo">Nombre del grupo<input name="nombre" required maxlength="24" autocomplete="off"></label>${lista('nivel', 'Nivel', NIVELES.map((n) => [n || 'Ninguno']), 'B1')}${lista('tramo', 'Tipo', TRAMOS.map((t) => [t]), 'Sin examen')}` : ''}
     ${lista('profe', 'Profesor', [['Theo'], ['Chris']], g.profe)}${lista('dias', 'Días', [['0', 'Lunes y miércoles'], ['1', 'Martes y jueves']], g.hoy ? '0' : '1')}${lista('hora', 'Hora', HORAS.map((x) => [x]), g.hora)}<button class="boton">Guardar</button></form>`;
 };
+const alDia = (x) => { const d = debe(x).length; return d ? marca(d === 1 ? `Debe ${CUOTAS[debe(x)[0]].toLowerCase()}` : `Debe ${d} pagos`, 'ojo', E.reloj) : marca('Al día', 'bien'); };
 const filas = () => {
   const llano = (t) => t.trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
-  const l = Object.values(S.alumnos).filter((x) => misGrupos().includes(x.grupo) && (S.grupo === 'Todos' || x.grupo === S.grupo) && (!S.soloFlojos || aReforzar(x)) && llano(x.nombre).includes(llano(S.buscar))).sort((p, q) => p.nombre.localeCompare(q.nombre, 'es'));
-  return l.length ? l.map((x) => `<tr class="pulsa" data-hace="ficha:${x.id}" tabindex="0"><th scope="row">${esc(x.nombre)}</th><td>${x.grupo}</td><td>${GRUPOS[x.grupo].profe}</td><td class="n">${nFaltas(x)}</td><td class="resumido">${x.grupo}, con ${GRUPOS[x.grupo].profe}. ${cuantas(x)}.</td>${celdaTotal(x)}</tr>`).join('') : '<tr><td colspan="5">No hay nadie que cumpla esa búsqueda.</td></tr>';
+  const l = Object.values(S.alumnos).filter((x) => misGrupos().includes(x.grupo) && (S.grupo === 'Todos' || x.grupo === S.grupo) && (!S.soloDeben || debe(x).length) && llano(x.nombre).includes(llano(S.buscar))).sort((p, q) => p.nombre.localeCompare(q.nombre, 'es'));
+  return l.length ? l.map((x) => `<tr class="pulsa" data-hace="ficha:${x.id}" tabindex="0"><th scope="row">${esc(x.nombre)}</th><td>${x.grupo}</td><td>${GRUPOS[x.grupo].profe}</td><td>${esc(x.telefono)}</td><td class="resumido">${x.grupo}, con ${GRUPOS[x.grupo].profe}. ${esc(x.telefono)}</td><td class="fin">${alDia(x)}</td></tr>`).join('') : '<tr><td colspan="5">No hay nadie que cumpla esa búsqueda.</td></tr>';
 };
 V.alumnos = () => {
   return cab('Alumnos', '', admin() ? btn('alta', S.alta ? 'Cerrar' : 'Añadir alumno', `boton ${S.alta ? 'borde' : ''}`) : '') + `
-  ${S.alta && admin() ? tarjeta('Alumno nuevo', `<form class="cuerpo alta" data-envia="alta"><div><label class="campo">Nombre y apellido<input name="nombre" required autocomplete="off"></label><label class="campo">Grupo<select class="elige" name="grupo">${opciones(Object.keys(GRUPOS), 'J1')}</select></label></div><div>${acceso()}</div><button class="boton">Dar de alta</button></form>`) : ''}
-  <section class="tarjeta"><div class="cuerpo filtros"><label class="campo">Buscar<input id="busca" type="search" value="${esc(S.buscar)}" placeholder="Nombre del alumno" autocomplete="off"></label><label class="campo corto">Grupo${eligeGrupo(misGrupos(), 'grupo', S.grupo, 'Todos los grupos')}</label></div>
-  <div class="tabla ficha"><table><thead><tr><th>Alumno</th><th>Grupo</th><th>Profesor</th><th class="n">Faltas y retrasos</th><th class="n">Total</th></tr></thead><tbody id="filas">${filas()}</tbody></table></div></section>`;
+  ${S.alta && admin() ? tarjeta('Alumno nuevo', `<form class="cuerpo alta" data-envia="alta"><div><label class="campo">Nombre completo del alumno<input name="nombre" required autocomplete="off"></label><label class="campo">Grupo<select class="elige" name="grupo">${opciones(Object.keys(GRUPOS), 'J1')}</select></label>${campoPlan()}</div><div>${acceso()}</div><button class="boton">Dar de alta</button></form>`) : ''}
+  <section class="tarjeta"><div class="cuerpo filtros"><label class="campo">Buscar<input id="busca" type="search" value="${esc(S.buscar)}" placeholder="Nombre del alumno" autocomplete="off"></label><label class="campo corto">Grupo${eligeGrupo(misGrupos(), 'grupo', S.grupo, 'Todos los grupos')}</label>${op('soloDeben', 'Solo pagos pendientes', S.soloDeben)}</div>
+  <div class="tabla ficha"><table><thead><tr><th>Alumno</th><th>Grupo</th><th>Profesor</th><th>Teléfono</th><th class="fin">Pagos</th></tr></thead><tbody id="filas">${filas()}</tbody></table></div></section>`;
 };
 V.avisos = () => cab('Avisos', 'Las familias los ven en su inicio') + `<div class="rejilla"><div class="c8">
   ${tarjeta('Nuevo aviso', `<form class="cuerpo" data-envia="aviso"><label class="campo corto">Para${eligeGrupo(Object.keys(GRUPOS), 'para', S.para || 'Todos', 'Todas las familias')}</label><label class="campo">Texto<textarea name="texto" placeholder="El lunes 18 no hay clase." required></textarea></label><div class="pie-form"><button class="boton">Enviar el aviso</button></div></form>`)}
@@ -426,11 +464,16 @@ const di = (t, mal) => { const d = $('#dicho'); d.innerHTML = `${mal ? E.ojo : E
 
 /* ---------- lo que hace cada botón ---------- */
 const HACE = {
-  ir: (v) => { S.vista = v; S.baja = ''; S.soloFlojos = false; if (v === 'alumnos' && S.vuelta !== 'alumnos') { S.grupo = 'Todos'; S.buscar = ''; } S.vuelta = ''; return true; },
-  papel: (p, cuenta = deCuenta(ANA).length ? ANA : MARTA) => { $('#dicho').classList.remove('sale'); Object.assign(S, { cuenta, hijo: (deCuenta(cuenta)[0] || Object.values(S.alumnos)[0]).id, papel: p, vista: '', vuelta: '', grupo: 'Todos', parte: 'alumnos', mes: 4, alta: false, altaGrupo: false, baja: '', deProfe: '', soloFlojos: false }); return true; },
+  ir: (v) => { S.vista = v; S.baja = ''; S.soloFlojos = false; if (v === 'alumnos' && S.vuelta !== 'alumnos') { S.grupo = 'Todos'; S.buscar = ''; S.soloDeben = false; } S.vuelta = ''; return true; },
+  papel: (p, cuenta = deCuenta(ANA).length ? ANA : MARTA) => { $('#dicho').classList.remove('sale'); Object.assign(S, { cuenta, hijo: (deCuenta(cuenta)[0] || Object.values(S.alumnos)[0]).id, papel: p, vista: '', vuelta: '', grupo: 'Todos', parte: 'alumnos', mes: 4, alta: false, altaGrupo: false, baja: '', deProfe: '', soloDeben: false, mesPago: ESTE_MES, soloFlojos: false }); return true; },
   hijo: (id) => { S.hijo = id; }, tri: (t) => { S.tri = Number(t); }, tipo: (t) => { S.tipo = t; },
   soloFlojos: () => { S.soloFlojos = !S.soloFlojos; }, deProfe: (p) => { S.deProfe = p; },
-  verGrupo: (g, parte) => { $('#dicho').classList.remove('sale'); Object.assign(S, { vista: 'grupo', grupo: g, parte: parte || 'alumnos', confirma: false, fila: 0, mes: 4, soloFlojos: false }); return true; },
+  verGrupo: (g, parte) => { $('#dicho').classList.remove('sale'); Object.assign(S, { vista: 'grupo', grupo: g, parte: parte || 'alumnos', confirma: false, fila: 0, mes: 4, mesPago: ESTE_MES, soloDeben: false, soloFlojos: false }); return true; },
+  mesPago: (d) => { S.mesPago = Math.max(0, Math.min(7, S.mesPago + Number(d))); }, soloDeben: () => { S.soloDeben = !S.soloDeben; },
+  paga: (id, como) => {
+    const x = S.alumnos[id], m = S.mesPago, p = x.pagos[m];
+    if (p?.como === como) { delete x.pagos[m]; di(`Quitado el pago de ${x.nombre}.`); } else { x.pagos[m] = { como, dia: p?.dia || '13 de enero' }; di(`${x.nombre}, ${CUOTAS[m].toLowerCase()} pagado.`); }
+  },
   parte: (t) => { S.confirma = false; S.parte = t; S.soloFlojos = false; }, mes: (d) => { S.mes = Math.max(0, Math.min(9, S.mes + Number(d))); },
   dia: (iso) => { S.dia = iso; S.vista = 'lista'; return true; },
   noVa: (d) => {
@@ -478,7 +521,7 @@ const ENVIA = {
     if (lleno(d.grupo) || ocupado(d)) return false;
     const junto = otros(d.correo);
     const id = `n${Date.now()}`;
-    S.alumnos[id] = { id, nombre: d.nombre, correo: d.correo, titular: d.titular, tutor: d.tutor, grupo: d.grupo, notas: { 1: [], 2: [] }, enviada: [], faltas: [], comentario: null };
+    S.alumnos[id] = { id, nombre: d.nombre, correo: d.correo, titular: d.titular, tutor: d.tutor, dni: d.dni, telefono: d.telefono, plan: d.plan, desde: ESTE_MES, pagos: {}, grupo: d.grupo, notas: { 1: [], 2: [] }, enviada: [], faltas: [], comentario: null };
     S.alta = false; di(`${d.nombre} ya está en ${d.grupo}. ${junto.length ? `Se suma a la cuenta de ${d.tutor}.` : 'Le llega el correo para entrar.'}`);
   },
   datos: (d, id) => {
@@ -534,7 +577,9 @@ document.addEventListener('input', (e) => {
   if (c.name === 'correo' && c.form.titular || c.name === 'titular') {
     const f = c.form, adulto = f.titular.value === 'alumno', id = f.correo.dataset.de, l = otros(f.correo.value, id);
     f.tutor.disabled = adulto; f.tutor.closest('label').hidden = adulto;
-    if (!adulto && l.length && !suya(l[0])) f.tutor.value = l[0].tutor;
+    $('.de-quien', f).textContent = adulto ? 'DNI del alumno' : 'DNI del padre o madre';
+    if (c.name === 'titular') ['correo', 'dni', 'telefono'].forEach((k) => { f[k].value = adulto === suya(S.alumnos[id] || {}) ? f[k].defaultValue : ''; }); // al pasar a adulto, sus propios datos
+    if (!adulto && l.length && !suya(l[0])) ['tutor', 'dni', 'telefono'].forEach((k) => { f[k].value = l[0][k]; });
     $('.cuenta-de', f).innerHTML = cuentaDe(f.correo.value, id, adulto);
   }
   if (c.id === 'busca') { S.buscar = c.value; $('#filas').innerHTML = filas(); guarda(); }
