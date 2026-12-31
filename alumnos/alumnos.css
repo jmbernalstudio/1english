@@ -287,7 +287,7 @@ tr.pulsa:focus-visible { outline-offset: -2px; }
   .barra-fin { display: grid; grid-template-columns: minmax(0, 1fr); } .barra-fin .boton { width: 100%; }
   .prieta .opcion { min-width: 0; padding: 0 10px; } .prieta .opcion .ie { display: none; }
   .prieta > li { align-items: start; } .prieta > li > div:first-child { align-self: center; }
-  .alerta { flex-wrap: wrap; padding: 12px 16px; } .alerta p { flex: 1 1 200px; } .alerta .boton { width: 100%; }
+  .alerta { flex-wrap: wrap; padding: 12px 16px; } .alerta p { flex: 1 1 200px; } .alerta .boton { width: 100%; } .alerta .marcas { width: 100%; flex-wrap: nowrap; } .alerta .marcas .boton { width: auto; flex: 1; }
   .partes .ancha { width: 25%; padding-inline: 8px; } .partes tfoot .ancha { font-size: 0; }
   .lista > li > .marca + .boton { padding: 0 12px; }
   /* tablas de consulta: nombre y nota arriba, el resto resumido debajo */
