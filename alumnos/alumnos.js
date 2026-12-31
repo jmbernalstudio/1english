@@ -136,7 +136,7 @@ const MENU = {
   get familia() { const l = deCuenta(S.cuenta), x = quien(); return { nombre: suya(x) ? x.nombre : x.tutor, que: suya(x) ? x.grupo : y(l.map(nombreCorto)), v: [['inicio', 'Inicio', 'casa'], ['notas', 'Notas', 'notas'], ['horario', 'Horario', 'dias'], ['hablar', 'Mensajes', 'habla']] }; },
   profe: { nombre: 'Chris', que: 'Profesor', v: DEPROFE },
   theo: { nombre: 'Theo', que: 'Profesor', v: DEPROFE },
-  admin: { nombre: 'Secretaría', que: 'Administración', v: [['grupos', 'Grupos', 'grupos'], ['alumnos', 'Alumnos', 'gente'], ['avisos', 'Avisos', 'avisa']] },
+  admin: { nombre: 'Secretaría', que: 'Administración', v: [['grupos', 'Grupos', 'grupos'], ['alumnos', 'Alumnos', 'gente'], ['resumen', 'Resumen', 'notas'], ['avisos', 'Avisos', 'avisa']] },
 };
 
 /* ---------- piezas que se repiten ---------- */
@@ -155,7 +155,7 @@ const nota = (x) => {
   return f ? marca(f === PARTES.length ? 'Por poner' : `Faltan ${f}`, 'ojo', E.reloj) : marca(`${media(n)} %`, aprueba(media(n)));
 };
 // una parte floja no suspende: se refuerza. Solo el total aprueba o suspende
-const parte = (v) => (v < APRUEBA ? 'ojo' : 'bien');
+const parte = (v) => (v < APRUEBA ? 'ojo' : '');
 const total = (x) => {
   const n = admin() ? x.enviada : x.notas[1], f = PARTES.filter((_, i) => !Number.isFinite(n[i])).length;
   if (sinNotas(x.grupo)) return ['', '<span class="gris">Sin notas</span>'];
@@ -171,10 +171,10 @@ const vacio = (t) => `<p class="cuerpo gris">${t}</p>`;
 const quien = () => S.alumnos[S.hijo];
 const hijos = () => { const l = deCuenta(S.cuenta); return l.length > 1 ? seg('Elige alumno', l.map((x) => op(`hijo:${x.id}`, nombreCorto(x), x.id === S.hijo)), 'llena') : ''; };
 const comentario = (x) => tarjeta('Comentario', x.comentario ? `<p class="cuerpo">${esc(x.comentario.texto)}</p>` : vacio('Todavía no hay ninguno.'), x.comentario ? `<span>${esc(x.comentario.quien)}, ${x.comentario.cuando}</span>` : '');
-const partes = (n) => `<table class="partes"><thead><tr><th>Parte</th><th class="n">Puntos</th><th class="ancha"><span class="oculto">Gráfico</span></th><th class="n">Nota</th></tr></thead><tbody>${PARTES.map(([p, max], i) => {
+const partes = (n, clase) => `<table class="partes ${clase ? 'con-clase' : ''}"><thead><tr><th>Parte</th><th class="n">Puntos</th><th class="ancha"><span class="oculto">Gráfico</span></th>${clase ? '<th class="n">Clase</th>' : ''}<th class="n">Nota</th></tr></thead><tbody>${PARTES.map(([p, max], i) => {
   const v = pct(n[i], i);
-  return `<tr><th scope="row" lang="en">${esc(p)}</th><td class="n">${n[i]} de ${max}</td><td class="ancha"><div class="barra ${parte(v)}"><i style="width:${v}%"></i></div></td><td class="n lleno ${parte(v)}"><div><span class="num">${E[parte(v)]}${v} %</span></div></td></tr>`;
-}).join('')}</tbody><tfoot><tr class="${aprueba(media(n))}"><th scope="row">Total</th><td class="n">${media(n) < APRUEBA ? 'Suspenso' : 'Aprobado'}</td><td class="ancha"></td><td class="n"><div><span class="num">${E[aprueba(media(n))]}${media(n)} %</span></div></td></tr></tfoot></table>`;
+  return `<tr><th scope="row" lang="en">${esc(p)}</th><td class="n">${n[i]} de ${max}</td><td class="ancha"><div class="barra ${parte(v)}"><i style="width:${v}%"></i></div></td>${clase ? `<td class="n gris">${clase[i]} %</td>` : ''}<td class="n lleno ${parte(v)}"><div><span class="num">${E[parte(v)] || ''}${v} %</span></div></td></tr>`;
+}).join('')}</tbody><tfoot><tr class="${aprueba(media(n))}"><th scope="row">Total</th><td class="n">${media(n) < APRUEBA ? 'Suspenso' : 'Aprobado'}</td><td class="ancha"></td>${clase ? '<td></td>' : ''}<td class="n"><div><span class="num">${E[aprueba(media(n))]}${media(n)} %</span></div></td></tr></tfoot></table>`;
 const faltasDe = (x) => tarjeta('Faltas y retrasos', x.faltas.length ? `<ul class="lista">${x.faltas.map((f) => `<li><span>${f.dia}</span>${tipoFalta(f.tipo)}</li>`).join('')}</ul>` : `<p class="cuerpo">${marca('Ninguna este curso', 'bien')}</p>`);
 const clases = (x) => {
   const g = GRUPOS[x.grupo], av = S.avisadas[x.id] || [];
@@ -186,6 +186,26 @@ const clases = (x) => {
 const hayNotas = (x) => completa(x.enviada); // la familia solo ve lo enviado
 
 /* ---------- familia o alumno ---------- */
+/* ---------- gráficos: uno con aro por pantalla, todo en azul, y color solo en lo que hay que mirar ---------- */
+const VUELTA = 2 * Math.PI * 42;
+const aro = (v, tipo, dentro, que, clase = '', raya = 0) => `<div class="aro ${clase} ${tipo}" role="img" aria-label="${que}"><svg viewBox="0 0 100 100" aria-hidden="true"><circle class="pista" cx="50" cy="50" r="42"/>${v > 0 ? `<circle class="arco" cx="50" cy="50" r="42" stroke-dasharray="${(VUELTA * Math.min(100, v)) / 100} ${VUELTA}"/>` : ''}${raya ? `<g transform="rotate(${raya * 3.6} 50 50)"><path class="hueco" d="M50 2V14"/><path class="raya" d="M50 0V16"/></g>` : ''}</svg><span aria-hidden="true">${dentro}</span></div>`;
+const aroNota = (v, que, dice) => aro(v, v < APRUEBA ? 'mal' : '', `${v}<small> %</small>${dice ? `<small class="abajo ${aprueba(v)}">${v < APRUEBA ? 'Suspenso' : 'Aprobado'}</small>` : ''}`, `${que}: ${v} %${dice ? (v < APRUEBA ? ', suspenso' : ', aprobado') : ''}`, 'grande', APRUEBA);
+const barras = (l, raya) => `<ul class="barras ${raya ? 'con-raya' : ''}">${l.map(([t, v, de, tipo = '', lang]) => `<li><span ${lang ? 'lang="en"' : ''}>${t}</span><div class="barra ${tipo}"><i style="width:${v}%"></i></div><strong>${de}</strong></li>`).join('')}</ul>`;
+const dadas = (g, desde = '') => { let n = 0; for (let d = fecha('2026-09-14'); d <= fecha(AHORA); d.setUTCDate(d.getUTCDate() + 1)) { const iso = d.toISOString().slice(0, 10); if (iso >= desde && hayClase(g, iso) && hecha(g, iso)) n += 1; } return n; };
+const asiste = (x) => { const n = dadas(x.grupo, x.desde ? '2027-01-08' : ''); return n ? Math.max(0, Math.round(100 * (1 - x.faltas.filter((f) => f.tipo !== 'Llegó tarde').length / n))) : 100; };
+const promedio = (l) => (l.length ? Math.round(l.reduce((a, b) => a + b, 0) / l.length) : 0);
+const euros = (n) => `${String(n).replace(/\B(?=(\d{3})+(?!\d))/g, '.')}&nbsp;€`;
+// los doce escalones de la academia, dos por nivel
+const ESCALONES = [['K3', ''], ['K4', ''], ['J1', 'A1'], ['J2', 'A1'], ['J3', 'A2'], ['J4', 'A2'], ['J5', 'B1'], ['J6', 'B1'], ['A4', 'B2'], ['A5', 'B2'], ['A6', 'C1'], ['A7', 'C1']];
+const camino = (x) => {
+  const base = x.grupo === 'T4' ? 'J6' : x.grupo.slice(0, 2), i = ESCALONES.findIndex(([q]) => q === base);
+  if (i < 0) return '';
+  const sig = ESCALONES[i + 1];
+  return tarjeta('El camino hasta el C1', `<ol class="camino">${ESCALONES.map(([q, n], m) => `<li class="${m < i ? 'hecho' : m === i ? 'aqui' : ''}" ${m === i ? 'aria-current="step"' : ''}><i style="height:${20 + m * 8}px"></i><span>${m === i ? x.grupo : q}</span>${m % 2 ? '' : `<b>${n || 'Inicio'}</b>`}</li>`).join('')}</ol><p class="cuerpo">${nombreCorto(x)} está en ${x.grupo}. ${sig ? `El siguiente escalón es ${sig[0]}${sig[1] !== ESCALONES[i][1] ? `, ya de ${sig[1]}` : ''}.` : 'Es el último escalón.'}</p>`);
+};
+const conAro = (total, que, l, dice) => `<div class="con-aro">${aroNota(total, que, dice)}${barras(l, 1)}</div>`;
+const resumenNota = (n) => conAro(media(n), 'Total', PARTES.map(([p], i) => { const v = pct(n[i], i); return [esc(p), v, `${v} %`, parte(v), 1]; }), true);
+
 const V = {};
 V.inicio = () => {
   const x = quien(), g = GRUPOS[x.grupo], n = x.enviada, k3 = sinNotas(x.grupo), hay = hayNotas(x);
@@ -197,12 +217,12 @@ V.inicio = () => {
     + (cita ? `<div class="alerta info">${E.dia}<p><strong>Tutoría con ${g.profe}:</strong> ${cita.cita}</p></div>` : '')
     + datos([
       ['Próxima clase', g.hoy ? `Hoy, ${g.hora}` : `${g.prox[0]}, ${g.hora}`, ...(avisoProx(x) ? ['Falta avisada', 'ojo'] : [`Hasta las ${g.fin}, con ${g.profe}`, g.hoy ? 'info' : '', E.reloj])],
-      ['Primer trimestre', k3 ? 'Sin notas' : hay ? `${media(n)} %` : 'Por salir', k3 ? 'Los pequeños no tienen' : hay ? (media(n) >= APRUEBA ? 'Aprobado' : `Suspenso, se aprueba con ${APRUEBA}`) : 'Te avisaremos', hay ? aprueba(media(n)) : k3 ? '' : 'ojo', hay || k3 ? undefined : E.reloj],
-      ['Faltas y retrasos', x.faltas.length, !x.faltas.length ? 'Ninguna este curso' : x.faltas.some((f) => f.tipo === 'Falta') ? 'Alguna sin avisar' : 'Este curso', !x.faltas.length ? 'bien' : x.faltas.some((f) => f.tipo === 'Falta') ? 'mal' : 'ojo'],
+      ['Asistencia', `${asiste(x)} %`, !x.faltas.length ? 'No ha faltado nunca' : `${x.faltas.length} ${x.faltas.length === 1 ? 'falta o retraso' : 'faltas o retrasos'}`, x.faltas.some((f) => f.tipo === 'Falta') ? 'mal' : asiste(x) < 90 ? 'ojo' : '', asiste(x) < 90 ? undefined : E.bien],
       ['Grupo', x.grupo, k3 ? 'Libro en marzo' : g.tramo === 'Para examen' ? `${g.nivel}, examen oficial en junio` : g.nivel ? `Nivel ${g.nivel}` : '', '', E.dia],
     ]) + `<div class="rejilla"><div class="c8">
+      ${k3 ? '' : tarjeta('Primer trimestre', hay ? resumenNota(n) : vacio(`Aparecerán aquí en cuanto ${g.profe} las envíe.`), hay ? btn('ir:notas', 'Ver los puntos', 'enlace') : '')}
       ${comentario(x)}
-      ${k3 ? '' : tarjeta('Primer trimestre', hay ? partes(n) : vacio(`Aparecerán aquí en cuanto ${g.profe} las envíe.`), hay ? btn('ir:hablar', `Preguntar a ${g.profe}`, 'enlace') : '')}
+      ${camino(x)}
     </div><div class="c4">
       ${tarjeta('Próximas clases', clases(x), btn('ir:horario', 'Ver calendario', 'enlace'))}
       ${tarjeta('Avisos', `<ul class="lista">${avisos.map((v) => `<li><div><p>${esc(v.texto)}</p><p class="gris">${v.cuando}</p></div></li>`).join('')}</ul>`)}
@@ -272,7 +292,7 @@ const estado = (x, iso) => {
   return S.lista[`${x.id}|${iso}`] || (f ? (f.tipo === 'Llegó tarde' ? 'tarde' : 'falta') : !hecha(x.grupo, iso) && avisado(x, iso) ? 'falta' : 'esta');
 };
 const sinPasar = (g) => Object.keys(S.hechas).filter((q) => q.startsWith(`${g}|`) && !S.hechas[q]).length;
-const VOLVER = { grupos: 'Grupos', alumnos: 'Alumnos', mensajes: 'Mensajes' };
+const VOLVER = { resumen: 'Resumen', grupos: 'Grupos', alumnos: 'Alumnos', mensajes: 'Mensajes' };
 const vuelve = (v) => btn(`ir:${v}`, `${chev(-1)}${VOLVER[v] || S.grupo}`, 'enlace vuelve');
 
 V.grupos = () => {
@@ -333,11 +353,29 @@ const PARTE = {
   <div class="barra-fin" id="envio">${estadoNotas()}</div></section>
   <p class="gris ayuda">Escribe los puntos: el porcentaje sale solo y se va guardando. En amarillo, lo que hay que reforzar; aprobar o suspender depende solo del total. Con las flechas o Intro cambias de alumno, y puedes copiar las casillas de Excel y pegarlas aquí.</p>` : tarjeta('Primer trimestre', vacio('Todavía no hay alumnos.'));
   },
+  resumen: (k) => {
+    const t = delGrupo(k), l = t.filter((x) => completa(x.notas[1])), a = promedio(t.map(asiste)), ok = l.filter((x) => media(x.notas[1]) >= APRUEBA).length;
+    if (!t.length) return tarjeta('Resumen', vacio('Todavía no hay alumnos.'));
+    const md = PARTES.map(([p], i) => [p, promedio(l.map((x) => pct(x.notas[1][i], i)))]), peor = [...md].sort((p, q) => p[1] - q[1])[0];
+    const tramos = [['Menos de 60', 0, 59], ['60 a 69', 60, 69], ['70 a 79', 70, 79], ['80 a 89', 80, 89], ['90 o más', 90, 100]];
+    const fijarse = t.map((x) => {
+      const n = x.notas[1], f = completa(n) ? PARTES.filter((_, i) => pct(n[i], i) < APRUEBA).map(([p]) => p) : [], q = [];
+      if (completa(n) && media(n) < APRUEBA) q.push(`Suspende con ${media(n)} %`);
+      if (f.length > 1 || (f.length && q.length)) q.push(`Flojea en ${y(f)}`);
+      if (x.faltas.some((v) => v.tipo === 'Falta')) q.push('Ha faltado sin avisar');
+      return [x, q];
+    }).filter(([, q]) => q.length).sort((p, q) => q[1].length - p[1].length);
+    return datos([...(l.length ? [['Aprueban', `${ok} de ${l.length}`, l.length < t.length ? `Faltan notas de ${t.length - l.length}` : 'Primer trimestre', l.length < t.length ? 'ojo' : '', l.length < t.length ? E.reloj : ''], ['Lo que más cuesta', `<span lang="en">${esc(peor[0])}</span>`, `${peor[1]} % de media`]] : []), ['Asistencia', `${a} %`, `${dadas(k)} clases este curso`, a < 90 ? 'ojo' : '']]) + `
+    <div class="rejilla"><div class="c8">
+      ${l.length ? tarjeta('Media del grupo', conAro(promedio(l.map((x) => media(x.notas[1]))), 'Media del grupo', md.map(([p, v]) => [esc(p), v, `${v} %`, parte(v), 1])), '<span>Primer trimestre</span>') : ''}
+      ${l.length ? tarjeta('Dónde está cada alumno', `<ul class="reparto">${tramos.map(([tt, min, max]) => { const q = l.filter((x) => media(x.notas[1]) >= min && media(x.notas[1]) <= max).sort((p, z) => media(p.notas[1]) - media(z.notas[1])); return `<li class="${min ? '' : 'mal'}"><div>${q.map((x) => btn(`ficha:${x.id}`, `<span>${esc(nombreCorto(x))}</span><b>${media(x.notas[1])}</b>`, 'pieza', `title="${esc(x.nombre)}"`)).join('')}</div><p>${tt} %<br><strong>${q.length} ${q.length === 1 ? 'alumno' : 'alumnos'}</strong></p></li>`; }).join('')}</ul>`, '<span class="solo-ancho">Pulsa un nombre para abrir su ficha</span>') : ''}
+    </div><div class="c4">${tarjeta('En quién fijarte', fijarse.length ? `<ul class="lista">${fijarse.slice(0, 5).map(([x, q]) => `<li><div><strong>${esc(x.nombre)}</strong>${q.map((v) => `<p class="gris">${esc(v)}</p>`).join('')}</div>${btn(`ficha:${x.id}`, 'Abrir', 'boton borde', `aria-label="Abrir la ficha de ${esc(x.nombre)}"`)}</li>`).join('')}</ul>` : `<p class="cuerpo">${marca('Todos van bien', 'bien')}</p>`)}</div></div>`;
+  },
   datos: (k) => tarjeta('Profesor y horario', campoGrupo(false, k)),
 };
 V.grupo = () => {
-  const k = S.grupo, g = GRUPOS[k], tabs = admin() ? [['alumnos', 'Alumnos'], ['pagos', 'Pagos'], ['datos', 'Horario']] : [['alumnos', 'Alumnos'], ['lista', 'Lista'], ...(sinNotas(k) ? [] : [['notas', 'Notas']])];
-  if (!tabs.some(([t]) => t === S.parte)) S.parte = 'alumnos';
+  const k = S.grupo, g = GRUPOS[k], tabs = admin() ? [['alumnos', 'Alumnos'], ['pagos', 'Pagos'], ['datos', 'Horario']] : [['resumen', 'Resumen'], ['alumnos', 'Alumnos'], ['lista', 'Lista'], ...(sinNotas(k) ? [] : [['notas', 'Notas']])];
+  if (!tabs.some(([t]) => t === S.parte)) S.parte = tabs[0][0];
   return vuelve('grupos') + cab(k, `${g.nivel ? `Nivel ${g.nivel}${g.tramo === 'Para examen' ? ', para examen' : ''}. ` : ''}${g.dias}, de ${g.hora} a ${g.fin}${admin() ? `, con ${g.profe}` : ''}`, !admin() && g.hoy && !hecha(k, AHORA) ? btn(`dia:${AHORA}`, 'Pasar lista de hoy') : admin() && S.parte === 'alumnos' ? botonAlta() : '')
     + `<div class="pestanas" role="group" aria-label="${k}">${tabs.map(([t, n]) => btn(`parte:${t}`, n, 'pestana', `aria-pressed="${S.parte === t}"`)).join('')}</div>` + PARTE[S.parte](k);
 };
@@ -351,7 +389,7 @@ V.ficha = () => {
   const x = S.alumnos[S.ficha], n = admin() ? x.enviada : x.notas[1], g = GRUPOS[x.grupo];
   return vuelve(S.vuelta || 'grupo') + cab(esc(x.nombre), `${x.grupo}, con ${g.profe}. ${g.dias}, de ${g.hora} a ${g.fin}`, admin() && S.baja !== x.id ? btn(`baja:${x.id}`, 'Dar de baja', 'boton borde') : '') + (S.baja === x.id ? `<div class="alerta mal">${E.ojo}<p><strong>¿Dar de baja a ${esc(x.nombre)}?</strong> Se borran sus notas, sus faltas y sus pagos.</p><div class="marcas">${btn('baja:', 'No', 'boton borde')}${btn(`bajaSi:${x.id}`, 'Sí, dar de baja', 'boton peligro')}</div></div>` : '') + `<div class="rejilla"><div class="c8">
     ${admin() ? tarjeta('Pagos', `<ul class="cuotas">${CUOTAS.map((q, m) => { const p = x.pagos[m]; return cobra(x, m) ? `<li><span>${q}</span>${p ? marca(p.como, 'bien') : m <= ESTE_MES ? marca('Pendiente', 'ojo', E.reloj) : '<span class="gris">Por cobrar</span>'}</li>` : ''; }).join('')}</ul>`, btn(`verGrupo:${x.grupo}:pagos`, `${importe(x.grupo, x.plan)} € ${x.plan === 'mes' ? 'al mes' : 'cada pago'}`, 'enlace')) : ''}
-    ${tarjeta('Primer trimestre', completa(n) ? partes(n) : vacio(sinNotas(x.grupo) ? 'Los pequeños no tienen notas.' : admin() ? 'El profesor todavía no las ha enviado.' : 'Todavía no están completas.'), admin() || sinNotas(x.grupo) ? '' : btn(`verGrupo:${x.grupo}:notas`, 'Cambiar notas', 'enlace'))}
+    ${tarjeta('Primer trimestre', completa(n) ? (admin() ? partes(n) : partes(n, PARTES.map((_, i) => promedio(delGrupo(x.grupo).filter((q) => completa(q.notas[1])).map((q) => pct(q.notas[1][i], i)))))) : vacio(sinNotas(x.grupo) ? 'Los pequeños no tienen notas.' : admin() ? 'El profesor todavía no las ha enviado.' : 'Todavía no están completas.'), admin() || sinNotas(x.grupo) ? '' : btn(`verGrupo:${x.grupo}:notas`, 'Cambiar notas', 'enlace'))}
     ${admin() ? comentario(x) : tarjeta(`Comentario para ${contacto(x)}`, `<form class="cuerpo" data-envia="comenta:${x.id}"><label class="campo"><span class="oculto">Comentario</span><textarea name="texto" required>${x.comentario ? esc(x.comentario.texto) : ''}</textarea></label><div class="pie-form"><button class="boton">Enviar el comentario</button></div></form>`, x.comentario ? `<span>${esc(x.comentario.quien)}, ${x.comentario.cuando}</span>` : '')}
     </div><div class="c4">${admin() ? tarjeta('Datos', `<form class="cuerpo" data-envia="datos:${x.id}"><label class="campo">Nombre completo del alumno<input name="nombre" value="${esc(x.nombre)}" required autocomplete="off"></label>${acceso(x)}<label class="campo">Grupo<select class="elige" name="grupo">${opciones(Object.keys(GRUPOS), x.grupo)}</select></label>${campoPlan(x)}<div class="pie-form"><button class="boton">Guardar</button></div></form>`) : ''}${faltasDe(x)}${admin() ? '' : '<p class="gris">Para cambiar sus datos o su grupo, habla con secretaría.</p>'}</div></div>`;
 };
@@ -375,7 +413,7 @@ V.mensajes = () => {
     return `<div class="rejilla"><div class="c8">${tarjeta(de(x), `<p class="cuerpo cita">${esc(p.texto)}</p>${p.tipo === 'tutoria'
       ? `<div class="cuerpo"><fieldset><legend>Quiere una tutoría. Elige el día</legend>${seg('Día', CITAS.map((c) => op(`cita:${p.n}:${c}`, c)), 'llena apilada')}</fieldset></div>`
       : `<form class="cuerpo" data-envia="contesta:${p.n}"><label class="campo">Respuesta<textarea name="texto" required></textarea></label><div class="pie-form"><button class="boton">Enviar</button></div></form>`}`, `<span>${x.grupo}${admin() ? `, para ${GRUPOS[x.grupo].profe}` : ''}</span>`)}</div>
-      <div class="c4">${tarjeta(esc(x.nombre), `<ul class="lista"><li><span>Total</span>${nota(x)}</li>${baja ? `<li><span>Lo más bajo</span>${marca(`<span><span lang="en">${esc(baja[0])}</span>, ${baja[1]} %</span>`, parte(baja[1]))}</li>` : ''}<li><span>Faltas y retrasos</span><strong>${nFaltas(x)}</strong></li></ul>`, btn(`ficha:${x.id}`, 'Ver ficha', 'enlace'))}</div></div>`;
+      <div class="c4">${tarjeta(esc(x.nombre), `<ul class="lista"><li><span>Total</span>${nota(x)}</li>${baja ? `<li><span>Lo más bajo</span>${marca(`<span><span lang="en">${esc(baja[0])}</span>, ${baja[1]} %</span>`, parte(baja[1]) || 'info', E[parte(baja[1])] || '')}</li>` : ''}<li><span>Faltas y retrasos</span><strong>${nFaltas(x)}</strong></li></ul>`, btn(`ficha:${x.id}`, 'Ver ficha', 'enlace'))}</div></div>`;
   }).join('') + (hechas.length ? tarjeta('Contestados', `<ul class="lista">${hechas.map((p) => `<li><div><strong>${de(S.alumnos[p.alumno])}</strong><p>${esc(p.texto)}</p>${p.resp ? `<p class="gris">${esc(p.resp)}</p>` : ''}</div>${p.cita ? marca(p.cita, 'bien', E.dia) : marca('Contestado', 'bien')}</li>`).join('')}</ul>`) : '');
 };
 
@@ -428,6 +466,21 @@ V.alumnos = () => {
   <section class="tarjeta"><div class="cuerpo filtros"><label class="campo">Buscar<input id="busca" type="search" value="${esc(S.buscar)}" placeholder="Nombre del alumno" autocomplete="off"></label><label class="campo corto">Grupo${eligeGrupo(misGrupos(), 'grupo', S.grupo, 'Todos los grupos')}</label>${op('soloDeben', 'Solo pagos pendientes', S.soloDeben)}</div>
   <div class="tabla ficha"><table><thead><tr><th>Alumno</th><th>Grupo</th><th>Profesor</th><th>Teléfono</th><th class="fin">Pagos</th></tr></thead><tbody id="filas">${filas()}</tbody></table></div></section>`;
 };
+V.resumen = () => {
+  const t = Object.values(S.alumnos), suma = (m, si) => t.filter((x) => cobra(x, m) && !!x.pagos[m] === si).reduce((a, x) => a + importe(x.grupo, x.plan), 0);
+  const mm = CUOTAS.map((q, m) => ({ q, m, si: suma(m, true), no: suma(m, false) })), tope = Math.max(...mm.map((v) => v.si + v.no)), e = mm[ESTE_MES], debido = mm.slice(0, ESTE_MES + 1).reduce((a, v) => a + v.no, 0);
+  const deben = t.filter((x) => debe(x).length).length, como = ['Tarjeta', 'Efectivo', 'Transferencia'].map((q) => [q, t.reduce((a, x) => a + Object.values(x.pagos).filter((p) => p.como === q).length * importe(x.grupo, x.plan), 0)]), todo = como.reduce((a, [, v]) => a + v, 0) || 1;
+  const g = Object.keys(GRUPOS).map((k) => [k, delGrupo(k).length]), libres = g.reduce((a, [, n]) => a + MAXIMO - n, 0), pc = Math.round((100 * e.si) / (e.si + e.no || 1));
+  return cab('Resumen', HOY) + datos([
+    ['Al día', `${t.length - deben} de ${t.length}`, 'Alumnos sin pagos atrasados'],
+    ['Pendiente de cobrar', euros(debido), deben ? `De ${deben} alumnos` : 'Nada', deben ? 'ojo' : '', deben ? E.reloj : ''],
+    ['Plazas libres', libres, `${t.length} alumnos en ${g.length} grupos`],
+  ]) + `<div class="rejilla"><div class="c8">
+    ${tarjeta('Cobros del curso', `<ul class="meses">${mm.map((v) => `<li class="${v.m > ESTE_MES ? 'luego' : ''}"><div class="columna" role="img" aria-label="${v.q}: cobrados ${v.si} €, ${v.m > ESTE_MES ? 'por cobrar' : 'pendientes'} ${v.no} €"><b>${euros(v.m > ESTE_MES ? v.no : v.si)}</b>${v.no ? `<i class="no" style="--v:${v.no / tope}"></i>` : ''}${v.si ? `<i class="si" style="--v:${v.si / tope}"></i>` : ''}</div><span>${v.q.slice(0, 3)}</span>${v.no && v.m <= ESTE_MES ? marca(`Faltan ${euros(v.no)}`, 'ojo', '') : ''}</li>`).join('')}</ul><p class="cuerpo leyenda"><span><i class="cob"></i>Cobrado</span><span><i class="pen"></i>Pendiente</span><span><i class="lue"></i>Próximos meses</span></p>`)}
+  </div><div class="c4">${tarjeta('Enero', `<div class="solo-aro">${aro(pc, '', `${pc}<small> %</small>`, `Cobrado en enero: ${pc} %`, 'grande')}<p>${euros(e.si)} de ${euros(e.si + e.no)}</p>${deben ? btn('verDeben', 'Ver quién debe', 'boton borde') : ''}</div>`)}
+  ${tarjeta('Cómo pagan', barras(como.map(([q, v]) => [q, (100 * v) / todo, `${Math.round((100 * v) / todo)} %`])), `<span>${euros(todo)}</span>`)}</div></div>
+  ${tarjeta('Plazas por grupo', `<ul class="plazas">${g.map(([k, n]) => `<li>${btn(`verGrupo:${k}`, `<strong>${k}</strong><span class="huecos" aria-hidden="true">${Array.from({ length: MAXIMO }, (_, i) => `<i class="${i < n ? 'si' : ''}"></i>`).join('')}</span><span class="gris">${n >= MAXIMO ? 'Completo' : `${MAXIMO - n} ${MAXIMO - n === 1 ? 'libre' : 'libres'}`}</span>`, 'plaza')}</li>`).join('')}</ul>`, `<span>Máximo ${MAXIMO} por clase</span>`)}`;
+};
 V.avisos = () => cab('Avisos', 'Las familias los ven en su inicio') + `<div class="rejilla"><div class="c8">
   ${tarjeta('Nuevo aviso', `<form class="cuerpo" data-envia="aviso"><label class="campo corto">Para${eligeGrupo(Object.keys(GRUPOS), 'para', S.para || 'Todos', 'Todas las familias')}</label><label class="campo">Texto<textarea name="texto" placeholder="El lunes 18 no hay clase." required></textarea></label><div class="pie-form"><button class="boton">Enviar el aviso</button></div></form>`)}
   </div><div class="c4">${tarjeta('Enviados', `<ul class="lista">${S.avisos.map((v) => `<li><div><p>${esc(v.texto)}</p><p class="gris">${v.para === 'Todos' ? 'Para todos' : `Para ${v.para}`}, ${v.cuando.toLowerCase()}</p></div></li>`).join('')}</ul>`)}</div></div>`;
@@ -459,7 +512,7 @@ const pinta = (foco, atras) => {
   // el botón de atrás del navegador sube un nivel
   const sitio = Object.fromEntries(SITIO.map((k) => [k, S[k]]));
   if (!history.state) history.replaceState(sitio, ''); else if (foco && !atras && JSON.stringify(sitio) !== JSON.stringify(history.state)) history.pushState(sitio, ''); else history.replaceState(sitio, '');
-  if (foco) { scrollTo(0, 0); $('h1').focus({ preventScroll: true }); }
+  if (foco) { $('main').classList.add('entra'); scrollTo(0, 0); $('h1').focus({ preventScroll: true }); }
 };
 let reloj;
 const di = (t, mal) => { const d = $('#dicho'); d.innerHTML = `${mal ? E.ojo : E.bien}<span>${esc(t)}</span>`; d.classList.add('sale'); clearTimeout(reloj); reloj = setTimeout(() => d.classList.remove('sale'), 4200); };
@@ -469,8 +522,8 @@ const HACE = {
   ir: (v) => { S.vista = v; S.baja = ''; S.alta = false; S.soloFlojos = false; if (v === 'alumnos' && S.vuelta !== 'alumnos') { S.grupo = 'Todos'; S.buscar = ''; S.soloDeben = false; } S.vuelta = ''; return true; },
   papel: (p, cuenta = deCuenta(ANA).length ? ANA : MARTA) => { $('#dicho').classList.remove('sale'); Object.assign(S, { cuenta, hijo: (deCuenta(cuenta)[0] || Object.values(S.alumnos)[0]).id, papel: p, vista: '', vuelta: '', grupo: 'Todos', parte: 'alumnos', mes: 4, alta: false, altaGrupo: false, baja: '', deProfe: '', soloDeben: false, mesPago: ESTE_MES, soloFlojos: false }); return true; },
   hijo: (id) => { S.hijo = id; }, tri: (t) => { S.tri = Number(t); }, tipo: (t) => { S.tipo = t; },
-  soloFlojos: () => { S.soloFlojos = !S.soloFlojos; }, deProfe: (p) => { S.deProfe = p; },
-  verGrupo: (g, parte) => { $('#dicho').classList.remove('sale'); Object.assign(S, { vista: 'grupo', grupo: g, parte: parte || 'alumnos', confirma: false, alta: false, fila: 0, mes: 4, mesPago: ESTE_MES, soloDeben: false, soloFlojos: false }); return true; },
+  soloFlojos: () => { S.soloFlojos = !S.soloFlojos; }, deProfe: (p) => { S.deProfe = p; }, verDeben: () => { Object.assign(S, { vista: 'alumnos', grupo: 'Todos', buscar: '', soloDeben: true }); return true; },
+  verGrupo: (g, parte) => { $('#dicho').classList.remove('sale'); Object.assign(S, { vista: 'grupo', grupo: g, parte: parte || '', confirma: false, alta: false, fila: 0, mes: 4, mesPago: ESTE_MES, soloDeben: false, soloFlojos: false }); return true; },
   mesPago: (d) => { S.mesPago = Math.max(0, Math.min(7, S.mesPago + Number(d))); }, soloDeben: () => { S.soloDeben = !S.soloDeben; },
   paga: (id, como) => {
     const x = S.alumnos[id], m = S.mesPago, p = x.pagos[m];
