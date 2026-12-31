@@ -205,20 +205,23 @@ fieldset .tres { margin-top: 12px; }
 .puntos .si { fill: var(--rojo); }
 
 /* ---------- dudas ---------- */
-.dudas { padding: 32px 0; }
-.dudas-rejilla { margin-top: 32px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
-.duda { height: max(190px, calc(204 * var(--u))); padding: 20px 24px; display: flex; flex-direction: column; justify-content: space-between; border: 2px solid var(--blanco); background: var(--azul); color: var(--blanco); text-align: left; text-decoration: none; transition: background-color var(--relleno), color var(--relleno), border-color var(--relleno); }
+.dudas { padding: 24px 0; }
+.dudas-rejilla { margin-top: 24px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+.duda { height: max(202px, calc(204 * var(--u))); padding: 20px 24px; display: flex; flex-direction: column; justify-content: space-between; border: 2px solid var(--blanco); background: var(--azul); color: var(--blanco); text-align: left; text-decoration: none; transition: background-color var(--relleno), color var(--relleno), border-color var(--relleno); }
 .duda .t24 { display: block; text-wrap: balance; }
 .duda-respuesta { display: none; }
 .duda-respuesta .t24 { margin-bottom: 4px; color: var(--rojo); }
 .duda-precio { grid-column: span 2; }
 .pago { display: block; line-height: 22px; }
-.pago .t24 { margin-bottom: 0; }
-.precios { margin-top: 4px; display: grid; grid-template-columns: repeat(3, auto); justify-content: start; gap: 0 clamp(10px, 4vw, 20px); }
-.precios strong { display: block; white-space: nowrap; }
+.pago > .t24 { margin-bottom: 4px; line-height: 28px; }
+/* una tabla por forma de pago: arriba quién, abajo cuánto */
+.precios { margin-bottom: 4px; display: grid; grid-template-columns: repeat(3, 1fr); border: 2px solid var(--azul); }
+.precios > span { background: var(--azul-claro); padding-top: 1px; text-align: center; }
+.precios > span + span { border-left: 2px solid var(--azul); }
+.duda .precios strong { margin: 1px 0 0; padding: 2px 0; line-height: 28px; background: var(--blanco); color: var(--azul); white-space: nowrap; }
 .duda[aria-expanded="true"] { background: var(--blanco); color: var(--azul); }
 .duda[aria-expanded="true"] .duda-respuesta { display: block; }
-.duda[aria-expanded="true"] .pagos { display: grid; grid-template-columns: 1fr 1fr; gap: 0 16px; }
+.duda[aria-expanded="true"] .pagos { display: grid; grid-template-columns: 1fr 1fr; gap: 0 24px; }
 .duda[aria-expanded="true"] > svg { display: none; }
 .duda-otra span:last-child { display: flex; align-items: center; gap: 12px; font-weight: 700; }
 
