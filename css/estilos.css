@@ -211,12 +211,15 @@ fieldset .tres { margin-top: 12px; }
 .duda .t24 { display: block; text-wrap: balance; }
 .duda-respuesta { display: none; }
 .duda-respuesta .t24 { margin-bottom: 4px; color: var(--rojo); }
-.precios { margin-bottom: 4px; display: grid; grid-template-columns: auto auto auto; justify-content: space-between; gap: 0 8px; white-space: nowrap; }
-.precios strong { color: var(--rojo); }
+.duda-precio { grid-column: span 2; }
+.pago { display: block; line-height: 22px; }
+.pago .t24 { margin-bottom: 0; }
+.precios { margin-top: 4px; display: grid; grid-template-columns: repeat(3, auto); justify-content: start; gap: 0 clamp(10px, 4vw, 20px); }
+.precios strong { display: block; white-space: nowrap; }
 .duda[aria-expanded="true"] { background: var(--blanco); color: var(--azul); }
 .duda[aria-expanded="true"] .duda-respuesta { display: block; }
+.duda[aria-expanded="true"] .pagos { display: grid; grid-template-columns: 1fr 1fr; gap: 0 16px; }
 .duda[aria-expanded="true"] > svg { display: none; }
-.duda-otra { grid-column: span 2; }
 .duda-otra span:last-child { display: flex; align-items: center; gap: 12px; font-weight: 700; }
 
 /* ---------- aula ---------- */
@@ -530,7 +533,10 @@ fieldset .tres { margin-top: 12px; }
   .duda[aria-expanded="true"] > svg { display: block; transform: rotate(45deg); }   /* el más se vuelve una equis */
   .duda .t24 { text-wrap: wrap; }
   .duda > svg { grid-area: 1 / 2; }
-  .duda-otra { grid-column: auto; grid-template-rows: auto; gap: 12px; }
+  .duda-otra { grid-template-rows: auto; gap: 12px; }
+  .duda-precio { grid-column: auto; }
+  .duda[aria-expanded="true"] .pagos { display: block; }
+  .pago + .pago { margin-top: 16px; }
   .duda-otra span { grid-column: 1 / -1; }
 
   .aula { min-height: 0; grid-template-columns: minmax(0, 1fr); }
