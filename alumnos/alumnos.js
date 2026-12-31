@@ -47,6 +47,8 @@ try { const g = JSON.parse(sessionStorage.getItem(LLAVE)); if (g) S = g; } catch
 const guarda = () => { try { sessionStorage.setItem(LLAVE, JSON.stringify(S)); } catch { /* nada */ } };
 
 const pct = (puntos, i) => Math.round((puntos / PARTES[i][1]) * 100);
+// los puntos justos para aprobar cada parte
+const minimo = (i) => { let p = 0; while (pct(p, i) < APRUEBA) p += 1; return p; };
 const completa = (n) => PARTES.every((_, i) => Number.isFinite(n[i]));
 const media = (n) => Math.round(PARTES.reduce((s, _, i) => s + pct(n[i], i), 0) / PARTES.length);
 const delGrupo = (g) => Object.values(S.alumnos).filter((x) => x.grupo === g);
@@ -219,12 +221,12 @@ V.poner = () => {
   const f = faltanNotas(S.grupo), pub = S.publicadas[S.grupo], md = medias();
   return cab('Notas', 'Primer trimestre', eligeGrupo(mios)) + `
   <div class="pasa">${btn('fila:-1', chev(-1), 'boton borde', 'aria-label="Alumno anterior"')}<strong id="cual">${S.fila + 1} de ${l.length}</strong>${btn('fila:1', chev(1), 'boton borde', 'aria-label="Alumno siguiente"')}</div>
-  <section class="tarjeta"><div class="tabla notas"><table><thead><tr><th>Alumno</th>${PARTES.map(([p, m]) => `<th class="n"><span lang="en">${esc(p)}</span><span class="gris"> / ${m}</span></th>`).join('')}<th class="n">Media</th></tr></thead><tbody>${l.map((x, i) => `<tr class="${i === S.fila ? 'actual' : ''}" data-id="${x.id}"><th scope="row">${esc(x.nombre)}</th>${PARTES.map(([p, m], k) => {
+  <section class="tarjeta"><div class="tabla notas"><table><thead><tr><th>Alumno</th>${PARTES.map(([p, m], k) => `<th class="n"><span lang="en">${esc(p)}</span><span class="gris"> / ${m}</span><span class="minimo">Aprueba con ${minimo(k)}</span></th>`).join('')}<th class="n">Media</th></tr></thead><tbody>${l.map((x, i) => `<tr class="${i === S.fila ? 'actual' : ''}" data-id="${x.id}"><th scope="row">${esc(x.nombre)}</th>${PARTES.map(([p, m], k) => {
     const v = x.notas[1][k];
-    return `<td class="celda" data-t="${esc(p)} / ${m}"><input class="puntos ${Number.isFinite(v) && pct(v, k) < APRUEBA ? 'mal' : ''}" type="text" inputmode="numeric" autocomplete="off" value="${Number.isFinite(v) ? v : ''}" data-parte="${k}" aria-label="${esc(p)} de ${esc(x.nombre)}, de ${m}"></td>`;
+    return `<td class="celda" data-t="${esc(p)} / ${m}" data-m="Aprueba con ${minimo(k)}"><input class="puntos ${Number.isFinite(v) && pct(v, k) < APRUEBA ? 'mal' : ''}" type="text" inputmode="numeric" autocomplete="off" value="${Number.isFinite(v) ? v : ''}" data-parte="${k}" aria-label="${esc(p)} de ${esc(x.nombre)}, de ${m}"></td>`;
   }).join('')}<td class="n" data-t="Media"><span class="media">${nota(x)}</span></td></tr>`).join('')}</tbody><tfoot><tr><th scope="row">Media del grupo</th>${md.map((v) => `<td class="n">${v}</td>`).join('')}<td></td></tr></tfoot></table></div>
   <div class="barra-fin"><p id="falta" class="marcas">${estadoNotas()}</p>${pub ? '' : btn('publica', 'Publicar a las familias', 'boton', f ? 'disabled' : '')}</div></section>
-  <p class="gris ayuda">La casilla roja está por debajo del ${APRUEBA} %. Con las flechas o Intro cambias de alumno, y puedes copiar las casillas de Excel y pegarlas aquí.</p>`;
+  <p class="gris ayuda">Escribes puntos, no porcentajes. La casilla se pone roja si no llega al ${APRUEBA} % de esa parte. Con las flechas o Intro cambias de alumno, y puedes copiar las casillas de Excel y pegarlas aquí.</p>`;
 };
 V.mensajes = () => {
   const l = abiertas(), hechas = S.peticiones.filter((p) => p.estado === 'hecha' && misGrupos().includes(S.alumnos[p.alumno].grupo)).reverse();
