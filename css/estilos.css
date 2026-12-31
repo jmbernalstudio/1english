@@ -59,7 +59,7 @@ strong { font-weight: 700; }
 .boton:active { transform: scale(.97); }
 .boton svg { flex: none; }
 .boton-blanco { background: var(--blanco); color: var(--rojo); }
-.boton-rojo { background: var(--rojo); color: var(--blanco); border: 2px solid var(--rojo); }
+.boton-rojo { background: var(--rojo); color: var(--blanco); }
 
 /* foco de teclado: anillo doble, se ve sobre cualquier fondo */
 :is(a, button):focus-visible { outline: 3px solid var(--azul); outline-offset: 3px; box-shadow: 0 0 0 3px var(--blanco); }
@@ -238,11 +238,10 @@ fieldset .tres { margin-top: 12px; }
    Botones: el fondo se rellena en fundido. Enlaces: la línea de debajo.
    Solo con ratón: en pantallas táctiles el hover se queda pegado al tocar. */
 @media (hover: hover) and (pointer: fine) {
-  /* botón blanco: rojo oscuro, el mismo del 1 de la portada */
-  .boton-blanco:hover { background: var(--rojo-oscuro); color: var(--blanco); }
-
-  /* botón rojo: se vacía y queda el contorno */
-  .boton-rojo:hover, .bajado .contacto:hover { background: var(--blanco); color: var(--rojo); border-color: var(--rojo); }
+  /* botones llenos, blanco y rojo: el rojo oscuro del 1 de la portada */
+  .boton-blanco:hover,
+  .boton-rojo:hover,
+  .bajado .contacto:hover { background: var(--rojo-oscuro); color: var(--blanco); border-color: var(--rojo-oscuro); }
 
   /* botones con contorno: se llenan de blanco */
   .contacto:hover { background: var(--blanco); color: var(--rojo); border-color: var(--blanco); }
@@ -265,8 +264,9 @@ fieldset .tres { margin-top: 12px; }
 }
 
 /* al pulsar: igual que al pasar por encima, también con el dedo */
-.boton-blanco:active { background: var(--rojo-oscuro); color: var(--blanco); }
-.boton-rojo:active, .bajado .contacto:active { background: var(--blanco); color: var(--rojo); border-color: var(--rojo); }
+.boton-blanco:active,
+.boton-rojo:active,
+.bajado .contacto:active { background: var(--rojo-oscuro); color: var(--blanco); border-color: var(--rojo-oscuro); }
 
 /* ---------- parada del scroll en cada sección ---------- */
 .portada, .cursos, .nivel, .cambridge, .dudas, .aula, .profes { scroll-snap-align: start; }
