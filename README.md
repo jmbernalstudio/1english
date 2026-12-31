@@ -45,4 +45,4 @@ En `index.html`, cambia el valor de `?v=` del archivo que hayas tocado. Así el 
 
 ## Zona de alumnos (maqueta)
 
-`alumnos/`: maqueta que se puede tocar, con datos inventados, para familias, alumnos mayores, profesores y dirección. No tiene usuarios ni guarda nada fuera del navegador. No poner aquí datos reales de alumnos: el repositorio es público.
+`alumnos/`: maqueta que se puede tocar, con datos inventados, para familias, alumnos mayores, profesores y dirección. Los 15 grupos son los del curso 2026/27; sus nombres, horas y alumnos, inventados. No tiene usuarios ni guarda nada fuera del navegador. No poner aquí datos reales de alumnos: el repositorio es público.

@@ -119,6 +119,11 @@ legend { margin-bottom: 4px; font-size: 14px; line-height: 20px; }
 .campo :is(input, textarea) { display: block; width: 100%; height: var(--alto); margin-top: 4px; padding: 7px 12px; border: 1px solid var(--control); background: var(--blanco); font-size: 16px; line-height: 24px; font-weight: 500; }
 .campo textarea { height: auto; min-height: 104px; resize: vertical; }
 .campo :is(input, textarea):focus-visible { outline-offset: -2px; }
+.elige { height: var(--alto); min-width: 200px; padding: 0 12px; border: 1px solid var(--control); background: var(--blanco); font-size: 16px; font-weight: 700; }
+.campo .elige { display: block; width: 100%; margin-top: 4px; }
+.filtros .corto { flex: 0 1 220px; } form > .corto { max-width: 320px; }
+form > .campo + .campo { margin-top: 16px; }
+.filtros > .campo + .campo { margin-top: 0; }
 :is(input, textarea)::placeholder { color: var(--gris); opacity: 1; }
 form > fieldset + .campo { margin-top: 16px; }
 .pie-form { margin-top: 16px; display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 16px; }
@@ -149,6 +154,7 @@ tr.pulsa:focus-visible { outline-offset: -2px; }
 .notas .lleno { width: 16%; padding: 0 12px; border-left: 1px solid var(--linea); text-align: left; }
 .notas .lleno > div { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .notas .dice { display: inline; font-size: 14px; }
+.tramo th { background: var(--fondo); } .tramo span { margin-left: 12px; color: var(--gris); font-size: 14px; font-weight: 500; }
 /* las notas se escriben como en una hoja de cálculo */
 .notas thead th { height: 56px; }
 .notas .parte { border-left: 1px solid var(--linea); padding: 0; } .notas .parte > span:first-child { display: block; padding: 0 12px; }
@@ -195,6 +201,7 @@ tr.pulsa:focus-visible { outline-offset: -2px; }
   nav button:not([aria-current]):hover { background: #41579F; }
   .enlace:hover { text-decoration-thickness: 2px; }
 }
+@media (min-width: 700px) { .ficha :is(th, td:nth-child(-n + 3)) { white-space: nowrap; } .ficha .marcas { white-space: normal; } }
 @media (max-width: 1199px) { .c8, .c4 { grid-column: span 12; } }
 @media (min-width: 700px) and (max-width: 1199px) { .notas .dice { display: none; } .notas .lleno { width: 12%; } }
 
@@ -217,6 +224,7 @@ tr.pulsa:focus-visible { outline-offset: -2px; }
   :root { --margen: 16px; }
   .solo-ancho { display: none; }
   .rejilla, .rejilla > div { gap: 12px; }
+  .mandos .elige { width: 100%; }
   .mandos, .mandos .seg, .seg.llena, .pie-form > fieldset, .pie-form > .boton, .mandos > .boton, .filtros > * { width: 100%; }
   .mandos .opcion, .llena .opcion, .filtros .opcion { flex: 1; }
   .filtros .seg { width: 100%; } .filtros .opcion { padding: 0 4px; } .filtros .campo { max-width: none; flex-basis: 100%; }
