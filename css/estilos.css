@@ -213,12 +213,12 @@ fieldset .tres { margin-top: 12px; }
 .duda-respuesta .t24 { margin-bottom: 4px; color: var(--rojo); }
 .duda-precio { grid-column: span 2; }
 .pago { display: block; line-height: 22px; }
-.pago > .t24 { margin-bottom: 4px; line-height: 28px; }
-/* una tabla por forma de pago: arriba quién, abajo cuánto */
-.precios { margin-bottom: 4px; display: grid; grid-template-columns: repeat(3, 1fr); border: 2px solid var(--azul); }
-.precios > span { background: var(--azul-claro); padding-top: 1px; text-align: center; }
+.pago > .t24 { margin-bottom: 0; line-height: 28px; }
+/* una tabla por forma de pago: arriba quién, abajo cuánto, y borde en todas las celdas */
+.precios { margin-top: 6px; display: grid; grid-template-columns: repeat(3, 1fr); border: 2px solid var(--azul); line-height: 28px; text-align: center; }
+.precios > span { background: var(--azul-claro); }
 .precios > span + span { border-left: 2px solid var(--azul); }
-.duda .precios strong { margin: 1px 0 0; padding: 2px 0; line-height: 28px; background: var(--blanco); color: var(--azul); white-space: nowrap; }
+.precios strong { display: block; border-top: 2px solid var(--azul); background: var(--blanco); white-space: nowrap; }
 .duda[aria-expanded="true"] { background: var(--blanco); color: var(--azul); }
 .duda[aria-expanded="true"] .duda-respuesta { display: block; }
 .duda[aria-expanded="true"] .pagos { display: grid; grid-template-columns: 1fr 1fr; gap: 0 24px; }
