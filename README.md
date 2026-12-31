@@ -34,3 +34,7 @@ y entra en http://localhost:8000.
 - [ ] Aviso legal, privacidad y cookies.
 - [ ] Permiso para usar el logo de Cambridge.
 - [ ] Quitar `<meta name="robots" content="noindex">` de `index.html`.
+
+## Al cambiar el CSS o el JS
+
+En `index.html`, cambia el valor de `?v=` del archivo que hayas tocado. Así el navegador descarga la versión nueva en vez de usar la que tiene guardada.

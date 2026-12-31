@@ -236,8 +236,7 @@ fieldset .tres { margin-top: 12px; }
 
 /* ---------- al pasar por encima ----------
    Botones: el fondo se rellena en fundido. Enlaces: la línea de debajo.
-   Solo con ratón:
-   en pantallas táctiles el hover se queda pegado al tocar. */
+   Solo con ratón: en pantallas táctiles el hover se queda pegado al tocar. */
 @media (hover: hover) and (pointer: fine) {
   /* botón blanco: rojo oscuro, el mismo del 1 de la portada */
   .boton-blanco:hover { background: var(--rojo-oscuro); color: var(--blanco); }
@@ -247,14 +246,13 @@ fieldset .tres { margin-top: 12px; }
 
   /* botones con contorno: se llenan de blanco */
   .contacto:hover { background: var(--blanco); color: var(--rojo); border-color: var(--blanco); }
-  .flecha:hover, .duda-otra:hover { background: var(--blanco); color: var(--azul); }
+  .flecha:hover { background: var(--blanco); color: var(--azul); }
 
-  /* opciones sin elegir: azul claro, porque el azul lleno significa «elegida» */
-  .opcion:not(:has(:checked)):hover { background: var(--azul-claro); color: var(--azul); }
+  /* opciones sin elegir y dudas cerradas: el mismo azul claro */
+  .opcion:not(:has(:checked)):hover,
+  .duda[aria-expanded="false"]:hover,
+  .duda-otra:hover { background: var(--azul-claro); color: var(--azul); }
   .campo-edad button:hover { background: var(--azul); color: var(--blanco); }
-
-  /* dudas cerradas: medio tono, porque la blanca es la abierta */
-  .duda[aria-expanded="false"]:hover { background: #5669AF; }
 
   /* enlaces */
   .enlace:hover { text-decoration-color: currentColor; }
