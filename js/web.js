@@ -176,13 +176,16 @@ const ancha = matchMedia('(min-width: 1200px)'); // ordenador; por debajo, table
   pinta();
 }
 
-/* ---------- dudas: en ordenador, una abierta cada vez; en móvil y tableta se abren y cierran por separado ---------- */
+/* ---------- dudas: solo una abierta a la vez ---------- */
 {
   const dudas = $$('button.duda');
   const abierta = (d) => d.getAttribute('aria-expanded') === 'true';
   dudas.forEach((d) => d.addEventListener('click', () => {
-    if (ancha.matches) dudas.forEach((x) => x.setAttribute('aria-expanded', x === d));
-    else d.setAttribute('aria-expanded', !abierta(d));
+    const abrir = ancha.matches || !abierta(d); // en móvil y tableta, tocar la abierta la cierra
+    const antes = d.getBoundingClientRect().top;
+    dudas.forEach((x) => x.setAttribute('aria-expanded', x === d && abrir));
+    // si se cierra una de encima, la que se ha tocado se queda donde estaba
+    scrollBy({ top: d.getBoundingClientRect().top - antes, behavior: 'instant' });
   }));
 }
 
@@ -210,12 +213,26 @@ if (!quieto && 'IntersectionObserver' in window) {
 
   // el 92 % se repite al volver
   const a = $('.aprobados');
-  const parte = ancha.matches ? 0.6 : 0.3;
+  const numero = $('.cifra span', a);
+  const DURA = 2600; // lo mismo que tardan los puntos
+  let cuadro = 0;
+  const cuenta = () => {
+    const inicio = performance.now();
+    const paso = (ahora) => {
+      const t = Math.min(1, Math.max(0, ahora - inicio) / DURA);
+      numero.textContent = Math.round(92 * (1 - (1 - t) ** 2));
+      if (t < 1) cuadro = requestAnimationFrame(paso);
+    };
+    cuadro = requestAnimationFrame(paso);
+  };
+  numero.textContent = 0;
+  // empieza cuando se ve más de la mitad, o todo lo que quepa en pantallas bajas
+  const parte = Math.min(ancha.matches ? 0.6 : 0.55, (innerHeight * 0.6) / a.offsetHeight);
   a.classList.add('a-cero');
   new IntersectionObserver((l) => {
     const e = l.at(-1);
-    if (e.intersectionRatio >= parte) a.classList.add('cuenta');
-    else if (!e.isIntersecting) a.classList.remove('cuenta');
+    if (e.intersectionRatio >= parte && !a.classList.contains('cuenta')) { a.classList.add('cuenta'); cuenta(); }
+    else if (!e.isIntersecting) { a.classList.remove('cuenta'); cancelAnimationFrame(cuadro); numero.textContent = 0; }
   }, { threshold: [0, parte] }).observe(a);
 }
 
