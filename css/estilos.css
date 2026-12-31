@@ -211,6 +211,8 @@ fieldset .tres { margin-top: 12px; }
 .duda .t24 { display: block; text-wrap: balance; }
 .duda-respuesta { display: none; }
 .duda-respuesta .t24 { margin-bottom: 4px; color: var(--rojo); }
+.precios { margin-bottom: 4px; display: grid; grid-template-columns: auto auto auto; justify-content: space-between; gap: 0 8px; white-space: nowrap; }
+.precios strong { color: var(--rojo); }
 .duda[aria-expanded="true"] { background: var(--blanco); color: var(--azul); }
 .duda[aria-expanded="true"] .duda-respuesta { display: block; }
 .duda[aria-expanded="true"] > svg { display: none; }
@@ -434,7 +436,7 @@ fieldset .tres { margin-top: 12px; }
   /* dudas */
   .dudas { padding: 64px 0; }
   .dudas-rejilla { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .duda { height: auto; min-height: 168px; }
+  .duda { height: auto; min-height: 168px; gap: 12px; }
 
   /* aula */
   .aula { min-height: 480px; grid-template-columns: 1fr 1fr; }

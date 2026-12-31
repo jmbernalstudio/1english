@@ -28,7 +28,7 @@ y entra en http://localhost:8000.
 
 - [x] Versión de móvil y tableta (por debajo de 1200 px).
 - [ ] Fotos reales: las de `img/*.webp` son de muestra.
-- [ ] Datos entre corchetes: precio, horarios, alumnos por clase, empezar a mitad de curso, textos de Theo y Chris.
+- [ ] Datos entre corchetes: matrícula y material (si hay), empezar a mitad de curso, textos de Theo y Chris.
 - [ ] Confirmar el 92 % de aprobados, con el curso y los presentados.
 - [ ] Enlace de «Alumnos» a la aplicación (ahora es `#`).
 - [ ] Aviso legal, privacidad y cookies.
