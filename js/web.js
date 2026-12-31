@@ -26,7 +26,6 @@ const $$ = (s, en = document) => [...en.querySelectorAll(s)];
     cursos.forEach((c, j) => {
       const pos = i - 2 + modulo(j - i + 2, cursos.length);
       c.style.setProperty('--pos', pos);
-      c.dataset.pos = pos;
       c.classList.toggle('activo', pos === i);
       c.setAttribute('aria-hidden', pos !== i);
     });
@@ -48,8 +47,7 @@ const $$ = (s, en = document) => [...en.querySelectorAll(s)];
   const suelta = () => { pista.classList.remove('arrastrando'); pista.style.removeProperty('--arrastre'); };
   pista.addEventListener('pointerdown', (e) => {
     if (e.button) return;
-    const curso = e.target.closest('.curso');
-    toque = { x: e.clientX, t: Date.now(), dx: 0, pos: curso ? Number(curso.dataset.pos) : i, mueve: false };
+    toque = { x: e.clientX, t: Date.now(), dx: 0, mueve: false };
   });
   pista.addEventListener('pointermove', (e) => {
     if (!toque) return;
@@ -64,9 +62,9 @@ const $$ = (s, en = document) => [...en.querySelectorAll(s)];
   });
   addEventListener('pointerup', () => {
     if (!toque) return;
-    const { dx, t, pos, mueve } = toque;
+    const { dx, t, mueve } = toque;
     toque = null;
-    if (!mueve) { if (pos !== i) ir(pos); return; } // un clic en el de al lado lo trae
+    if (!mueve) return; // un clic sin arrastrar no hace nada
     suelta();
     const rapido = Math.abs(dx) / Math.max(1, Date.now() - t) > 0.4 && Math.abs(dx) > 24;
     if (Math.abs(dx) > 120 || rapido) ir(i - Math.sign(dx));
