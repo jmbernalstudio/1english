@@ -10,7 +10,7 @@
   /* marca */
   --rojo: #D62A4A;
   --rojo-oscuro: #BF2140;   /* el 1 de la portada y la franja */
-  --rojo-claro: #F3BDC7;    /* puntos sin llenar */
+  --rojo-claro: #F3BDC7;    /* puntos sin llenar y ondas de «Contáctanos» en la portada */
   --azul: #2C449B;
   --azul-medio: #7685BE;    /* cursos sin elegir */
   --azul-claro: #EBEEF8;    /* arcos sobre blanco */
@@ -28,6 +28,7 @@
   --sale: cubic-bezier(.23, 1, .32, 1);
   --mueve: cubic-bezier(.77, 0, .175, 1);
   --relleno: .25s ease;      /* fundido al pasar por encima */
+  --onda: .75s cubic-bezier(.33, 1, .68, 1);
 }
 
 /* ---------- base ---------- */
@@ -58,6 +59,18 @@ strong { font-weight: 700; }
 .boton { height: var(--boton); padding: 0 24px; display: inline-flex; align-items: center; justify-content: center; gap: 12px; font-weight: 700; text-decoration: none; white-space: nowrap; transition: transform .16s var(--sale), background-color var(--relleno), color var(--relleno), border-color var(--relleno); }
 .boton:active { transform: scale(.97); }
 .boton svg { flex: none; }
+
+/* ondas de voz: cinco círculos que salen del borde. Los añade js/web.js.
+   --onda-1 es el color en el que acaba el botón; --onda-2, el de las ondas intermedias. */
+.boton, .flecha { --onda-1: var(--rojo-oscuro); --onda-2: var(--rojo); position: relative; overflow: hidden; isolation: isolate; }
+.contacto { --onda-1: var(--blanco); --onda-2: var(--rojo-claro); }
+.bajado .contacto { --onda-1: var(--rojo-oscuro); --onda-2: var(--rojo); }
+.flecha { --onda-1: var(--blanco); --onda-2: var(--azul-claro); }
+.ondas { position: absolute; inset: 0; z-index: -1; pointer-events: none; }
+.ondas i { position: absolute; left: -115%; top: 50%; width: 230%; aspect-ratio: 1; margin-top: -115%; border-radius: 50%; background: var(--onda-1); transform: scale(0); transition: transform .3s ease; }
+.ondas i:nth-child(even) { background: var(--onda-2); }
+.flecha .ondas i { left: -150%; width: 300%; margin-top: -150%; }
+.flecha:first-child .ondas i { left: auto; right: -150%; }
 .boton-blanco { background: var(--blanco); color: var(--rojo); }
 .boton-rojo { background: var(--rojo); color: var(--blanco); }
 
@@ -235,7 +248,7 @@ fieldset .tres { margin-top: 12px; }
 .legal { margin-top: 56px; padding-top: 24px; display: flex; gap: 24px; border-top: 2px solid var(--blanco); }
 
 /* ---------- al pasar por encima ----------
-   Botones: el fondo se rellena en fundido. Enlaces: la línea de debajo.
+   Botones: ondas de voz; si se pide menos movimiento, el fondo se rellena en fundido. Enlaces: la línea de debajo.
    Solo con ratón: en pantallas táctiles el hover se queda pegado al tocar. */
 @media (hover: hover) and (pointer: fine) {
   /* botones llenos, blanco y rojo: el rojo oscuro del 1 de la portada */
@@ -246,6 +259,12 @@ fieldset .tres { margin-top: 12px; }
   /* botones con contorno: se llenan de blanco */
   .contacto:hover { background: var(--blanco); color: var(--rojo); border-color: var(--blanco); }
   .flecha:hover { background: var(--blanco); color: var(--azul); }
+
+  /* con ondas, el color lo ponen los círculos */
+  .con-ondas:hover .ondas i { transform: none; transition: transform var(--onda) calc(var(--orden) * .11s); }
+  .boton-blanco.con-ondas:hover:not(:active) { background: var(--blanco); }
+  .boton-rojo.con-ondas:hover:not(:active), .bajado .contacto.con-ondas:hover:not(:active) { background: var(--rojo); }
+  .menu:not(.bajado) .contacto.con-ondas:hover, .flecha.con-ondas:hover { background: none; }
 
   /* opciones sin elegir y dudas cerradas: el mismo azul claro */
   .opcion:not(:has(:checked)):hover,

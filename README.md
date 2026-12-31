@@ -38,3 +38,7 @@ y entra en http://localhost:8000.
 ## Al cambiar el CSS o el JS
 
 En `index.html`, cambia el valor de `?v=` del archivo que hayas tocado. Así el navegador descarga la versión nueva en vez de usar la que tiene guardada.
+
+## Loader
+
+`loader/loader-1-rojo.svg` y `loader/loader-1-blanco.svg`: el «1» del logo se monta pieza a pieza y se repite. Está guardado, pero la web todavía no lo usa. Se pone con `<img src="loader/loader-1-rojo.svg" alt="Cargando" width="56">`.

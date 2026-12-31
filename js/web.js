@@ -193,3 +193,19 @@ if (!quieto && 'IntersectionObserver' in window) {
     else if (!e.isIntersecting) a.classList.remove('cuenta');
   }, { threshold: [0, 0.6] }).observe(a);
 }
+
+/* ---------- ondas de voz en los botones ---------- */
+if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+  document.querySelectorAll('.boton, .flecha').forEach((b) => {
+    const ondas = document.createElement('span');
+    ondas.className = 'ondas';
+    ondas.setAttribute('aria-hidden', 'true');
+    for (let i = 0; i < 5; i++) {
+      const onda = document.createElement('i');
+      onda.style.setProperty('--orden', i);
+      ondas.append(onda);
+    }
+    b.append(ondas);
+    b.classList.add('con-ondas');
+  });
+}

@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 112 157" width="112" height="157" role="img" aria-label="Cargando">
+  <style>
+    path { fill: #FFFFFF; animation: 2.4s infinite both; }
+    .arco { animation-name: arco; }
+    .palo { animation-name: palo; }
+    .base { animation-name: base; }
+    /* entra: el arco gira, el palo cae y la base llega por la izquierda. Sale en el mismo sentido. */
+    @keyframes arco {
+      0% { transform: rotate(-180deg); animation-timing-function: cubic-bezier(.23, 1, .32, 1); }
+      26%, 68% { transform: none; animation-timing-function: cubic-bezier(.77, 0, .175, 1); }
+      86%, 100% { transform: rotate(92deg); }
+    }
+    @keyframes palo {
+      0%, 10% { transform: translateY(-130px); animation-timing-function: cubic-bezier(.23, 1, .32, 1); }
+      32%, 72% { transform: none; animation-timing-function: cubic-bezier(.77, 0, .175, 1); }
+      90%, 100% { transform: translateY(90px); }
+    }
+    @keyframes base {
+      0%, 20% { transform: translateX(-114px); animation-timing-function: cubic-bezier(.23, 1, .32, 1); }
+      42%, 76% { transform: none; animation-timing-function: cubic-bezier(.77, 0, .175, 1); }
+      94%, 100% { transform: translateX(114px); }
+    }
+    @media (prefers-reduced-motion: reduce) { path { animation: none; } }
+  </style>
+  <path class="arco" d="M71 0A71 71 0 0 1 0 71V41A41 41 0 0 0 41 0Z"/>
+  <path class="palo" d="M41 71H71V127H41Z"/>
+  <path class="base" d="M0 127H112V157H0Z"/>
+</svg>
