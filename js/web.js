@@ -179,22 +179,18 @@ const ancha = matchMedia('(min-width: 1200px)'); // ordenador; por debajo, table
 /* ---------- dudas: solo una abierta a la vez ---------- */
 {
   const dudas = $$('button.duda');
-  let seguimiento = 0;
-  // si se mueve la página con el dedo, deja de sujetarla
-  addEventListener('touchmove', () => cancelAnimationFrame(seguimiento), { passive: true });
+  let repaso = 0;
   const abierta = (d) => d.getAttribute('aria-expanded') === 'true';
   dudas.forEach((d) => d.addEventListener('click', () => {
     const abrir = ancha.matches || !abierta(d); // en móvil y tableta, tocar la abierta la cierra
-    const antes = d.getBoundingClientRect().top;
     dudas.forEach((x) => x.setAttribute('aria-expanded', x === d && abrir));
-    // si se cierra una de encima, la que se ha tocado se queda donde estaba, también mientras se anima
-    const inicio = performance.now();
-    const sujeta = () => {
-      scrollBy({ top: d.getBoundingClientRect().top - antes, behavior: 'instant' });
-      if (performance.now() - inicio < 450) seguimiento = requestAnimationFrame(sujeta);
-    };
-    cancelAnimationFrame(seguimiento);
-    if (!ancha.matches) sujeta();
+    // al cerrarse una de encima, la tocada sube; si acaba tapada por el menú, se baja la página lo justo.
+    // Una sola vez y al terminar: mover el scroll mientras se anima da tirones en el móvil.
+    clearTimeout(repaso);
+    if (!ancha.matches) repaso = setTimeout(() => {
+      const sobra = d.getBoundingClientRect().top - $('.menu').offsetHeight - 16;
+      if (sobra < 0) scrollBy({ top: sobra, behavior: quieto ? 'instant' : 'smooth' });
+    }, 420);
   }));
 }
 
